@@ -52,7 +52,7 @@ export default function AdminProdukPage() {
 
   useEffect(() => {
     const saved = sessionStorage.getItem('tp_admin_token') ?? ''
-    if (saved) { setSavedToken(saved); fetchProducts(saved) }
+    if (saved) { setSavedToken(saved); fetchProducts() }
   }, [fetchProducts])
 
   function handleLogin(e: React.FormEvent) {
@@ -60,7 +60,7 @@ export default function AdminProdukPage() {
     if (!token.trim()) return
     sessionStorage.setItem('tp_admin_token', token.trim())
     setSavedToken(token.trim())
-    fetchProducts(token.trim())
+    fetchProducts()
   }
 
   function flash(type: 'ok' | 'err', text: string) {
@@ -100,7 +100,7 @@ export default function AdminProdukPage() {
         })
         const data = await res.json()
         flash(data.ok ? 'ok' : 'err', data.message)
-        if (data.ok) { setEditId(null); setForm(empty); fetchProducts(savedToken) }
+        if (data.ok) { setEditId(null); setForm(empty); fetchProducts() }
       } else {
         const res = await fetch('/api/products', {
           method: 'POST',
@@ -109,7 +109,7 @@ export default function AdminProdukPage() {
         })
         const data = await res.json()
         flash(data.ok ? 'ok' : 'err', data.message)
-        if (data.ok) { setForm(empty); fetchProducts(savedToken) }
+        if (data.ok) { setForm(empty); fetchProducts() }
       }
     } catch {
       flash('err', 'Gagal kirim ke server')
@@ -125,7 +125,7 @@ export default function AdminProdukPage() {
       })
       const data = await res.json()
       flash(data.ok ? 'ok' : 'err', data.message)
-      if (data.ok) fetchProducts(savedToken)
+      if (data.ok) fetchProducts()
     } catch {
       flash('err', 'Gagal hapus')
     }
