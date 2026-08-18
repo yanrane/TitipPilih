@@ -10,7 +10,6 @@ export function ProductSidebar({
   rating,
   priceMin,
   priceMax,
-  affiliateUrl,
 }: ProductSidebarProps) {
   const stars = Math.round(rating / 2) // 0–10 → 0–5
   const ratingColor =

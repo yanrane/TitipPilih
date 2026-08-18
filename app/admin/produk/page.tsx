@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import Image from 'next/image'
 
 const CATEGORIES = ['serum', 'moisturizer', 'sunscreen', 'cleanser', 'toner', 'eyecare', 'bodycare']
 
@@ -40,7 +39,7 @@ export default function AdminProdukPage() {
   const [editId, setEditId] = useState<string | null>(null)
   const [filterCat, setFilterCat] = useState('semua')
 
-  const fetchProducts = useCallback(async (tk: string) => {
+  const fetchProducts = useCallback(async () => {
     setLoading(true)
     try {
       const res = await fetch('/api/products?limit=100')

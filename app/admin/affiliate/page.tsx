@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
-import { redirect } from 'next/navigation'
 
 export const metadata: Metadata = {
   title: 'Affiliate Analytics | TitipPilih',
