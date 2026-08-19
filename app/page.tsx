@@ -9,7 +9,7 @@ import { getLatestReviews } from '@/lib/db/reviews'
 import { getDonationStats } from '@/lib/db/donations'
 
 export const metadata: Metadata = {
-  title: 'Review Skincare Jujur Indonesia',
+  title: 'Review Skincare Terpercaya | Serum, Sunscreen & Moisturizer',
   description:
     'Temukan review skincare jujur Indonesia: serum, moisturizer, sunscreen, cleanser, toner, dan eye care pilihan kurator. Sebagian komisi untuk donasi sosial.',
   keywords: [
