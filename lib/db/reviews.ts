@@ -212,6 +212,31 @@ const REVIEWS_FALLBACK: ReviewData[] = [
       'Ketersediaan variant wangi tertentu kadang habis di marketplace',
     ],
   },
+  {
+    slug: 'skintific-5x-ceramide-barrier-moisturizer-gel',
+    title: 'Skintific 5X Ceramide Barrier Moisturizer Gel',
+    category: 'moisturizer',
+    image: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=600&h=600&fit=crop&auto=format',
+    rating: 9.5,
+    priceMin: 89_000,
+    priceMax: 149_000,
+    affiliateUrl: 'https://shopee.co.id/universal-link/product/380266264/22324918043',
+    kurator: 'Maya Putri',
+    tanggal: '19 Agustus 2026',
+    estimasiBaca: 9,
+    pros: [
+      '5X Ceramide Complex memperbaiki skin barrier di 5 lapisan kulit',
+      'Tekstur gel ringan yang cepat meresap tanpa rasa lengket',
+      'Memberikan kelembapan hingga 72 jam — cocok untuk iklim tropis Indonesia',
+      'Tanpa alkohol dan pewangi buatan, aman untuk kulit sensitif',
+      'Rating tertinggi di kategori Moisturizer: 9.5/10',
+    ],
+    cons: [
+      'Harga sedikit lebih tinggi dibanding moisturizer lokal lain di kelas yang sama',
+      'Kemasan jar kurang higienis untuk penggunaan jangka panjang',
+      'Efek perbaikan barrier terlihat optimal setelah 2-3 minggu pemakaian rutin',
+    ],
+  },
 ]
 
 function generateFallback(slug: string): ReviewData {

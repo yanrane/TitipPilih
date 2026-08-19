@@ -21,6 +21,7 @@ const reviewSlugList = [
   'skincare-routine-kulit-kering',
   'rekomendasi-sunscreen-lokal-2026',
   'scarlett-shower-scrub',
+  'skintific-5x-ceramide-barrier-moisturizer-gel',
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
