@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { HeroSection } from '@/components/home/HeroSection'
+import { QuickPickSection } from '@/components/home/QuickPickSection'
 import { KategoriGrid } from '@/components/home/KategoriGrid'
 import { TrendingSection } from '@/components/home/TrendingSection'
 import { SocialImpactBanner } from '@/components/home/SocialImpactBanner'
 import { ArtikelTerbaru } from '@/components/home/ArtikelTerbaru'
-import { getTrendingProducts } from '@/lib/db/products'
+import { getTrendingProducts, getQuickPickProducts } from '@/lib/db/products'
 import { getLatestReviews } from '@/lib/db/reviews'
 import { getDonationStats } from '@/lib/db/donations'
 
@@ -42,8 +43,9 @@ export const metadata: Metadata = {
 }
 
 export default async function BerandaPage() {
-  const [trendingProducts, latestArticles, donationStats] = await Promise.all([
+  const [trendingProducts, quickPickProducts, latestArticles, donationStats] = await Promise.all([
     getTrendingProducts(),
+    getQuickPickProducts(),
     getLatestReviews(3),
     getDonationStats(),
   ])
@@ -51,6 +53,7 @@ export default async function BerandaPage() {
   return (
     <>
       <HeroSection />
+      <QuickPickSection products={quickPickProducts} />
       <KategoriGrid />
       <TrendingSection products={trendingProducts} />
       <SocialImpactBanner stats={donationStats} />

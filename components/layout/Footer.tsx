@@ -15,6 +15,7 @@ const kategoriLinks = [
 
 const halamanLinks = [
   { label: 'Beranda', href: '/' },
+  { label: 'Bandingkan Produk', href: '/bandingkan' },
   { label: 'Transparansi Donasi', href: '/donasi' },
   { label: 'Tentang Kami', href: '/tentang' },
 ]

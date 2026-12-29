@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { ExternalLink, Star, ShieldCheck } from 'lucide-react'
+import { affiliateUmamiAttributes } from '@/lib/umami'
 
 export function HeroSection() {
   return (
@@ -109,6 +110,11 @@ export function HeroSection() {
                     href="/go/azarine-hydrasoothe-spf45?src=web&utm_campaign=site-hero&cid=hero-azarine"
                     target="_blank"
                     rel="noopener noreferrer nofollow"
+                    {...affiliateUmamiAttributes({
+                      slug: 'azarine-hydrasoothe-spf45',
+                      product: 'Azarine Hydrasoothe SPF45 PA++++',
+                      placement: 'hero',
+                    })}
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                   >
                     <ExternalLink size={16} />

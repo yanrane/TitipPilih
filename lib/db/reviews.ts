@@ -433,3 +433,19 @@ export async function getReviewCount(): Promise<number> {
     return 142 // fallback
   }
 }
+
+/** Full published review list — used by the /bandingkan comparison page. */
+export async function getAllReviews(): Promise<ReviewData[]> {
+  try {
+    const reviews = await prisma.review.findMany({
+      where: { published: true },
+      include: { kurator: true, product: { select: { image: true } } },
+      orderBy: { tanggal: 'desc' },
+      take: 100,
+    })
+    if (reviews.length > 0) return reviews.map(mapReview)
+    return REVIEWS_FALLBACK
+  } catch {
+    return REVIEWS_FALLBACK
+  }
+}

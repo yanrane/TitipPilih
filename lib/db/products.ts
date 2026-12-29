@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import type { ProductCardProps, CategorySlug } from '@/types'
+import type { QuickPickProduct } from '@/lib/quickPicks'
 
 // ── Fallback data (used when DB is not yet connected) ──────────────────────
 
@@ -147,5 +148,65 @@ export async function getProductsByCategory(
     return products.length > 0 ? products.map(mapProduct) : fallback
   } catch {
     return CATEGORY_FALLBACK[slug as CategorySlug] ?? []
+  }
+}
+
+// ── Quick picks (homepage "Pilih Cepat Sesuai Masalah Kulit") ────────────────
+
+// Client-safe catalog used when the DB is not reachable (no affiliateUrl).
+const QUICK_PICK_FALLBACK: QuickPickProduct[] = (() => {
+  const trendingSlugs = new Set(TRENDING_FALLBACK.map((p) => p.slug))
+  const seen = new Set<string>()
+  const list: QuickPickProduct[] = []
+  for (const products of Object.values(CATEGORY_FALLBACK)) {
+    for (const p of products) {
+      if (seen.has(p.slug)) continue
+      seen.add(p.slug)
+      list.push({
+        slug: p.slug,
+        title: p.title,
+        image: p.image,
+        category: p.category,
+        rating: p.rating,
+        priceMin: p.priceMin,
+        priceMax: p.priceMax,
+        trending: trendingSlugs.has(p.slug) || undefined,
+      })
+    }
+  }
+  return list
+})()
+
+export async function getQuickPickProducts(): Promise<QuickPickProduct[]> {
+  try {
+    const products = await prisma.product.findMany({
+      orderBy: [{ rating: 'desc' }, { priceMin: 'asc' }],
+      take: 200,
+      select: {
+        slug: true,
+        title: true,
+        image: true,
+        categorySlug: true,
+        rating: true,
+        priceMin: true,
+        priceMax: true,
+        trending: true,
+      },
+    })
+    if (products.length > 0) {
+      return products.map((p) => ({
+        slug: p.slug,
+        title: p.title,
+        image: p.image,
+        category: p.categorySlug as CategorySlug,
+        rating: p.rating,
+        priceMin: p.priceMin,
+        priceMax: p.priceMax ?? undefined,
+        trending: p.trending,
+      }))
+    }
+    return QUICK_PICK_FALLBACK
+  } catch {
+    return QUICK_PICK_FALLBACK
   }
 }

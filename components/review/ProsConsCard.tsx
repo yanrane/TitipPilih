@@ -7,7 +7,7 @@ interface ProsConsCardProps {
 
 export function ProsConsCard({ pros, cons }: ProsConsCardProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div id="kelebihan-kekurangan" className="grid grid-cols-1 sm:grid-cols-2 gap-4 scroll-mt-24">
       {/* Kelebihan (Pros) */}
       <div className="rounded-xl border border-secondary/30 bg-secondary/5 p-5">
         <div className="flex items-center gap-2 mb-4">

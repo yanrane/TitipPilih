@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { Star, Heart, ShoppingCart } from 'lucide-react'
 import { formatRupiah } from '@/lib/utils'
+import { affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
 import type { ProductSidebarProps } from '@/types'
 
 export function ProductSidebar({
@@ -10,6 +11,7 @@ export function ProductSidebar({
   rating,
   priceMin,
   priceMax,
+  placement = 'product_sidebar',
 }: ProductSidebarProps) {
   const stars = Math.round(rating / 2) // 0–10 → 0–5
   const ratingColor =
@@ -71,9 +73,15 @@ export function ProductSidebar({
 
         {/* CTA — tracked affiliate link */}
         <a
-          href={`/go/${productSlug}?src=web&utm_campaign=site-product-detail&cid=web-detail-${productSlug}`}
+          href={affiliateHref({
+            slug: productSlug,
+            source: 'web',
+            campaign: 'site-product-detail',
+            contentId: `web-detail-${productSlug}`,
+          })}
           target="_blank"
           rel="noopener noreferrer nofollow"
+          {...affiliateUmamiAttributes({ slug: productSlug, product: title, placement })}
           className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 transition-colors text-sm"
           aria-label={`Beli produk ini sekarang`}
         >

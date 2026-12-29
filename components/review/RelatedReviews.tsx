@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import { Clock, User, Star } from 'lucide-react'
+import { Clock, User, Star, ArrowRight, Scale } from 'lucide-react'
 import { CategoryBadge } from '@/components/shared/CategoryBadge'
 import { getRelatedReviews } from '@/lib/db/reviews'
+import { isProductAffiliateUrl } from '@/lib/reviewInsights'
 import type { CategorySlug } from '@/types'
 
 interface RelatedReviewsProps {
@@ -13,6 +14,8 @@ export async function RelatedReviews({ currentSlug, category }: RelatedReviewsPr
   const related = await getRelatedReviews(currentSlug, category)
 
   if (related.length === 0) return null
+  // Only offer a comparison against a real product review (not an editorial guide).
+  const compareTarget = related.find((review) => isProductAffiliateUrl(review.affiliateUrl))
 
   return (
     <section>
@@ -74,6 +77,26 @@ export async function RelatedReviews({ currentSlug, category }: RelatedReviewsPr
           )
         })}
       </div>
+
+      {/* Lightweight "Bandingkan (A vs B)" card linking to the comparison page */}
+      {compareTarget && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 px-4 py-3">
+          <p className="flex items-center gap-2 text-xs text-muted-foreground sm:text-sm">
+            <Scale size={15} className="shrink-0 text-primary" />
+            <span>
+              Masih ragu? <span className="font-semibold text-foreground">Bandingkan (A vs B)</span>{' '}
+              dengan {compareTarget.title}
+            </span>
+          </p>
+          <Link
+            href={`/bandingkan?a=${currentSlug}&b=${compareTarget.slug}`}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Bandingkan
+            <ArrowRight size={13} />
+          </Link>
+        </div>
+      )}
     </section>
   )
 }

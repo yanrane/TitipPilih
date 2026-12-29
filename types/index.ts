@@ -34,6 +34,8 @@ export interface ProductSidebarProps {
   priceMin: number
   priceMax?: number
   affiliateUrl: string
+  /** Umami placement label (e.g. desktop vs mobile sidebar) */
+  placement?: string
 }
 
 export interface LaporanDonasi {
