@@ -6,7 +6,10 @@ import { ArticleBody } from '@/components/review/ArticleBody'
 import { ProsConsCard } from '@/components/review/ProsConsCard'
 import { ProductSidebar } from '@/components/review/ProductSidebar'
 import { RelatedReviews } from '@/components/review/RelatedReviews'
+import { ReviewSummaryCard } from '@/components/review/ReviewSummaryCard'
+import { StickyMobileCta } from '@/components/review/StickyMobileCta'
 import { getReviewBySlug } from '@/lib/db/reviews'
+import { isProductAffiliateUrl } from '@/lib/reviewInsights'
 
 export const dynamic = 'force-dynamic'
 
@@ -103,6 +106,7 @@ export default async function ReviewPage({ params }: Props) {
   const review = await getReviewBySlug(slug)
 
   const categoryLabel = categoryLabels[review.category] ?? review.category
+  const isProductReview = isProductAffiliateUrl(review.affiliateUrl)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -159,7 +163,11 @@ export default async function ReviewPage({ params }: Props) {
       />
       <DonationNoticeBanner />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+      <div
+        className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ${
+          isProductReview ? 'pt-10 pb-28 lg:py-10' : 'py-10'
+        }`}
+      >
         {/* Article header — breadcrumb, title, kurator, hero image */}
         <ArticleHeader
           title={review.title}
@@ -169,6 +177,22 @@ export default async function ReviewPage({ params }: Props) {
           estimasiBaca={review.estimasiBaca}
           image={review.image}
         />
+
+        {/* Ringkasan 30 Detik — quick decision card before the long article body */}
+        {isProductReview && (
+          <div className="mt-8">
+            <ReviewSummaryCard
+              slug={slug}
+              title={review.title}
+              category={review.category}
+              rating={review.rating}
+              priceMin={review.priceMin}
+              priceMax={review.priceMax}
+              pros={review.pros}
+              cons={review.cons}
+            />
+          </div>
+        )}
 
         {/* 2-column layout: article content (left) + sticky sidebar (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 mt-10">
@@ -197,6 +221,7 @@ export default async function ReviewPage({ params }: Props) {
                 priceMin={review.priceMin}
                 priceMax={review.priceMax}
                 affiliateUrl={review.affiliateUrl}
+                placement="product_sidebar_desktop"
               />
             </div>
           </div>
@@ -212,9 +237,19 @@ export default async function ReviewPage({ params }: Props) {
             priceMin={review.priceMin}
             priceMax={review.priceMax}
             affiliateUrl={review.affiliateUrl}
+            placement="product_sidebar_mobile"
           />
         </div>
       </div>
+
+      {/* Mobile-only sticky bottom CTA bar */}
+      {isProductReview && (
+        <StickyMobileCta
+          slug={slug}
+          title={review.title}
+          priceMin={review.priceMin}
+        />
+      )}
     </>
   )
 }
