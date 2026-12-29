@@ -51,7 +51,12 @@ export function appendAffiliateTrackingParams(
     // be matched back via this generated sub_id value.
     destination.searchParams.set('sub_id', subId)
 
-    if (tracking.source) destination.searchParams.set('utm_source', tracking.source)
+    // Shopee puts the affiliate account ID in `utm_source=an_…`; replacing it drops
+    // commission attribution. Short links resolve to such a URL, so leave them alone too.
+    const carriesAffiliateId =
+      destination.searchParams.get('utm_source')?.startsWith('an_') ||
+      destination.hostname === 's.shopee.co.id'
+    if (tracking.source && !carriesAffiliateId) destination.searchParams.set('utm_source', tracking.source)
     if (tracking.campaign) destination.searchParams.set('utm_campaign', tracking.campaign)
     if (tracking.contentId) destination.searchParams.set('utm_content', tracking.contentId)
 

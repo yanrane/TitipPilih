@@ -1,6 +1,10 @@
+import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
+import type { Product } from '@prisma/client'
+import type { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { isBearerTokenAuthorized } from '@/lib/productApiAuth'
+import { createProductSchema, updateProductSchema } from '@/lib/productSchema'
 import { toPublicProduct } from '@/lib/publicProduct'
 
 // ─── helpers ────────────────────────────────────────────────────────────────
@@ -23,70 +27,77 @@ function isAuthorized(req: NextRequest): boolean {
   )
 }
 
-// ─── POST /api/products ──────────────────────────────────────────────────────
+async function parseBody<T extends z.ZodType>(
+  req: NextRequest,
+  schema: T,
+): Promise<{ data: z.output<T> } | { error: NextResponse }> {
+  let json: unknown
+  try {
+    json = await req.json()
+  } catch {
+    return {
+      error: NextResponse.json({ ok: false, message: 'Body tidak valid (JSON required)' }, { status: 400 }),
+    }
+  }
+  const result = schema.safeParse(json)
+  if (result.success) return { data: result.data }
 
-interface ProductBody {
-  nama: string
-  harga: number
-  rating: number        // 0–5 scale from caller → stored as 0–10
-  url: string
-  img?: string
-  categorySlug?: string
-  terjual?: number      // accepted but not persisted (schema doesn't have field)
+  const errors = result.error.issues.map((issue) => ({
+    field: issue.path.join('.') || '(body)',
+    message: issue.message,
+  }))
+  return {
+    error: NextResponse.json(
+      { ok: false, message: errors.map((e) => `${e.field}: ${e.message}`).join('; '), errors },
+      { status: 400 },
+    ),
+  }
 }
+
+// ─── POST /api/products ──────────────────────────────────────────────────────
+// Creates a product, or updates it when the affiliateUrl is already in the catalog.
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!isAuthorized(req)) {
     return NextResponse.json({ ok: false, message: 'Unauthorized' }, { status: 401 })
   }
 
-  let body: ProductBody
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ ok: false, message: 'Body tidak valid (JSON required)' }, { status: 400 })
-  }
-
-  const { nama, harga, rating, url, img, categorySlug } = body
-
-  if (!nama || typeof harga !== 'number' || typeof rating !== 'number' || !url) {
-    return NextResponse.json(
-      { ok: false, message: 'Field wajib: nama (string), harga (number), rating (number), url (string)' },
-      { status: 400 },
-    )
-  }
-
-  const normalizedRating = Math.min(10, Math.max(0, rating * 2))
+  const parsed = await parseBody(req, createProductSchema)
+  if ('error' in parsed) return parsed.error
+  const { nama, harga, hargaMax, rating, affiliateUrl, img, categorySlug, trending } = parsed.data
+  const normalizedRating = rating * 2
 
   try {
     // Upsert by affiliateUrl
-    const existing = await prisma.product.findFirst({ where: { affiliateUrl: url } })
+    const existing = await prisma.product.findFirst({ where: { affiliateUrl } })
 
     if (existing) {
-      const updated = await prisma.product.update({
-        where: { id: existing.id },
-        data: { priceMin: harga, rating: normalizedRating },
+      const updated = await updateProduct(existing, {
+        priceMin: harga,
+        rating: normalizedRating,
+        ...(hargaMax !== undefined && { priceMax: hargaMax }),
+        ...(trending !== undefined && { trending }),
       })
+      if (!updated) return invalidPriceRange()
       return NextResponse.json({
         ok: true,
         action: 'updated' as const,
         id: updated.id,
+        slug: updated.slug,
         message: `Produk "${updated.title}" berhasil diperbarui`,
       })
     }
 
-    // Resolve categorySlug — fallback to first available if omitted
-    const catSlug = categorySlug ?? 'serum'
-    const categoryExists = await prisma.category.findUnique({ where: { slug: catSlug } })
+    const categoryExists = await prisma.category.findUnique({ where: { slug: categorySlug } })
     if (!categoryExists) {
       return NextResponse.json(
-        { ok: false, message: `Category "${catSlug}" tidak ditemukan` },
+        { ok: false, message: `Category "${categorySlug}" tidak ditemukan` },
         { status: 422 },
       )
     }
 
     // Generate unique slug
-    const baseSlug = slugify(nama)
+    const baseSlug = slugify(nama) || 'produk'
     let slug = baseSlug
     let attempt = 1
     while (await prisma.product.findUnique({ where: { slug } })) {
@@ -98,18 +109,22 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         slug,
         title: nama,
         image: img ?? '',
-        categorySlug: catSlug,
+        categorySlug,
         rating: normalizedRating,
         priceMin: harga,
-        affiliateUrl: url,
+        priceMax: hargaMax,
+        affiliateUrl,
+        trending,
       },
     })
+    revalidatePath('/')
 
     return NextResponse.json(
       {
         ok: true,
         action: 'created' as const,
         id: created.id,
+        slug: created.slug,
         message: `Produk "${created.title}" berhasil ditambahkan`,
       },
       { status: 201 },
@@ -140,6 +155,7 @@ export async function DELETE(req: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ ok: false, message: 'Produk tidak ditemukan' }, { status: 404 })
     }
     await prisma.product.delete({ where: { id } })
+    revalidatePath('/')
     return NextResponse.json({ ok: true, message: `Produk "${product.title}" berhasil dihapus` })
   } catch (err) {
     console.error('[DELETE /api/products]', err)
@@ -147,18 +163,7 @@ export async function DELETE(req: NextRequest): Promise<NextResponse> {
   }
 }
 
-// ─── PATCH /api/products?id=xxx ─────────────────────────────────────────────
-
-interface PatchBody {
-  nama?: string
-  harga?: number
-  hargaMax?: number | null
-  rating?: number
-  url?: string
-  img?: string
-  categorySlug?: string
-  trending?: boolean
-}
+// ─── PATCH /api/products?slug=xxx (or ?id=xxx) ───────────────────────────────
 
 export async function PATCH(req: NextRequest): Promise<NextResponse> {
   if (!isAuthorized(req)) {
@@ -167,53 +172,95 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
 
   const { searchParams } = new URL(req.url)
   const id = searchParams.get('id')
-
-  if (!id) {
-    return NextResponse.json({ ok: false, message: 'Parameter id wajib diisi' }, { status: 400 })
+  const slug = searchParams.get('slug')
+  if (!id && !slug) {
+    return NextResponse.json({ ok: false, message: 'Parameter slug atau id wajib diisi' }, { status: 400 })
   }
 
-  let body: PatchBody
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ ok: false, message: 'Body tidak valid (JSON required)' }, { status: 400 })
-  }
+  const parsed = await parseBody(req, updateProductSchema)
+  if ('error' in parsed) return parsed.error
+  const { nama, harga, hargaMax, rating, affiliateUrl, img, categorySlug, trending } = parsed.data
 
   try {
-    const product = await prisma.product.findUnique({ where: { id } })
+    const product = await prisma.product.findUnique({ where: id ? { id } : { slug: slug! } })
     if (!product) {
       return NextResponse.json({ ok: false, message: 'Produk tidak ditemukan' }, { status: 404 })
     }
 
-    const updated = await prisma.product.update({
-      where: { id },
-      data: {
-        ...(body.nama !== undefined && { title: body.nama }),
-        ...(body.harga !== undefined && { priceMin: body.harga }),
-        ...(body.hargaMax !== undefined && { priceMax: body.hargaMax }),
-        ...(body.rating !== undefined && { rating: Math.min(10, Math.max(0, body.rating * 2)) }),
-        ...(body.url !== undefined && { affiliateUrl: body.url }),
-        ...(body.img !== undefined && { image: body.img }),
-        ...(body.categorySlug !== undefined && { categorySlug: body.categorySlug }),
-        ...(body.trending !== undefined && { trending: body.trending }),
-      },
+    // Prisma skips undefined fields, so only what was sent is written.
+    const updated = await updateProduct(product, {
+      title: nama,
+      priceMin: harga,
+      priceMax: hargaMax,
+      rating: rating === undefined ? undefined : rating * 2,
+      affiliateUrl,
+      image: img,
+      categorySlug,
+      trending,
     })
+    if (!updated) return invalidPriceRange()
 
-    return NextResponse.json({ ok: true, message: `Produk "${updated.title}" berhasil diperbarui` })
+    return NextResponse.json({
+      ok: true,
+      id: updated.id,
+      slug: updated.slug,
+      message: `Produk "${updated.title}" berhasil diperbarui`,
+    })
   } catch (err) {
     console.error('[PATCH /api/products]', err)
     return NextResponse.json({ ok: false, message: 'Internal server error' }, { status: 500 })
   }
 }
 
+interface ProductChanges {
+  title?: string
+  priceMin?: number
+  priceMax?: number | null
+  rating?: number
+  affiliateUrl?: string
+  image?: string
+  categorySlug?: string
+  trending?: boolean
+}
+
+/**
+ * Updates a product plus the price/link copies on its Review row, which is what the
+ * review page renders. Returns null when the resulting price range would be inverted.
+ */
+async function updateProduct(product: Product, changes: ProductChanges): Promise<Product | null> {
+  const priceMin = changes.priceMin ?? product.priceMin
+  const priceMax = changes.priceMax === undefined ? product.priceMax : changes.priceMax
+  if (priceMax !== null && priceMax < priceMin) return null
+
+  const { priceMin: newMin, priceMax: newMax, affiliateUrl } = changes
+  const [updated] = await prisma.$transaction([
+    prisma.product.update({ where: { id: product.id }, data: changes }),
+    prisma.review.updateMany({
+      where: { OR: [{ productId: product.id }, { slug: product.slug }] },
+      data: { priceMin: newMin, priceMax: newMax, affiliateUrl },
+    }),
+  ])
+  // The homepage is prerendered; category and review pages are already dynamic.
+  revalidatePath('/')
+  return updated
+}
+
+function invalidPriceRange(): NextResponse {
+  return NextResponse.json(
+    { ok: false, message: 'hargaMax lebih kecil dari harga. Kirim harga dan hargaMax bersamaan (hargaMax boleh null).' },
+    { status: 400 },
+  )
+}
+
 // ─── GET /api/products ───────────────────────────────────────────────────────
+// With a valid token the response also carries id and affiliateUrl, for /admin/produk.
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const { searchParams } = new URL(req.url)
   const category = searchParams.get('category')
   const trending = searchParams.get('trending')
   const rawLimit = searchParams.get('limit')
-  const limit = Math.min(Math.max(1, parseInt(rawLimit ?? '20', 10) || 20), 100)
+  const limit = Math.min(Math.max(1, parseInt(rawLimit ?? '20', 10) || 20), isAuthorized(req) ? 500 : 100)
 
   try {
     const products = await prisma.product.findMany({
@@ -226,7 +273,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       include: { category: { select: { slug: true, label: true } } },
     })
 
-    return NextResponse.json({ ok: true, products: products.map(toPublicProduct) })
+    return NextResponse.json({ ok: true, products: isAuthorized(req) ? products : products.map(toPublicProduct) })
   } catch (err) {
     console.error('[GET /api/products]', err)
     return NextResponse.json({ ok: false, message: 'Internal server error' }, { status: 500 })

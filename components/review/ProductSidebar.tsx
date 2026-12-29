@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { Star, Heart, ShoppingCart } from 'lucide-react'
 import { formatRupiah } from '@/lib/utils'
-import { affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
+import { AFFILIATE_REL, affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
 import type { ProductSidebarProps } from '@/types'
 
 export function ProductSidebar({
@@ -80,7 +80,7 @@ export function ProductSidebar({
             contentId: `web-detail-${productSlug}`,
           })}
           target="_blank"
-          rel="noopener noreferrer nofollow"
+          rel={AFFILIATE_REL}
           {...affiliateUmamiAttributes({ slug: productSlug, product: title, placement })}
           className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 transition-colors text-sm"
           aria-label={`Beli produk ini sekarang`}

@@ -239,6 +239,13 @@ const REVIEWS_FALLBACK: ReviewData[] = [
   },
 ]
 
+function findStaticReview(slug: string): ReviewData | null {
+  return (
+    REVIEWS_FALLBACK.find((r) => r.slug === slug) ??
+    (getStaticProduct(slug) ? generateFallback(slug) : null)
+  )
+}
+
 function generateFallback(slug: string): ReviewData {
   const rawTitle = slug
     .split('-')
@@ -345,6 +352,11 @@ function mapReview(r: {
 // ── Queries ────────────────────────────────────────────────────────────────
 
 export async function getReviewBySlug(slug: string): Promise<ReviewData> {
+  return (await findReviewBySlug(slug)) ?? generateFallback(slug)
+}
+
+/** Like getReviewBySlug, but null when no such review or product exists. */
+export async function findReviewBySlug(slug: string): Promise<ReviewData | null> {
   try {
     const review = await prisma.review.findUnique({
       where: { slug, published: true },
@@ -362,9 +374,9 @@ export async function getReviewBySlug(slug: string): Promise<ReviewData> {
     const product = await prisma.product.findUnique({ where: { slug } })
     if (product) return generateFallbackFromProduct(product)
 
-    return REVIEWS_FALLBACK.find((r) => r.slug === slug) ?? generateFallback(slug)
+    return findStaticReview(slug)
   } catch {
-    return REVIEWS_FALLBACK.find((r) => r.slug === slug) ?? generateFallback(slug)
+    return findStaticReview(slug)
   }
 }
 

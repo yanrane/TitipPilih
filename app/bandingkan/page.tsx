@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, Scale } from 'lucide-react'
 import { CompareColumn } from '@/components/bandingkan/CompareColumn'
-import { getAllReviews } from '@/lib/db/reviews'
+import { findReviewBySlug, getAllReviews } from '@/lib/db/reviews'
 import { isProductAffiliateUrl } from '@/lib/reviewInsights'
 import type { CategorySlug } from '@/types'
 
@@ -34,7 +34,17 @@ interface Props {
 export default async function BandingkanPage({ searchParams }: Props) {
   const { a, b } = await searchParams
   const allReviews = await getAllReviews()
-  const reviews = allReviews.filter((review) => isProductAffiliateUrl(review.affiliateUrl))
+  // Catalog products without a written review can still be compared via ?a= / ?b=.
+  const missing = [...new Set([a, b])].filter(
+    (slug): slug is string =>
+      typeof slug === 'string' && !allReviews.some((review) => review.slug === slug),
+  )
+  const extras = (await Promise.all(missing.map(findReviewBySlug))).filter(
+    (review) => review !== null,
+  )
+  const reviews = [...allReviews, ...extras].filter((review) =>
+    isProductAffiliateUrl(review.affiliateUrl),
+  )
 
   if (reviews.length < 2) {
     return (

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Plus_Jakarta_Sans, Playfair_Display } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import { Navbar } from '@/components/layout/Navbar'
 import { Analytics } from '@vercel/analytics/next'
@@ -8,17 +8,29 @@ import { SocialImpactStrip } from '@/components/shared/SocialImpactStrip'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { UmamiAnalytics } from '@/components/analytics/UmamiAnalytics'
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+// Self-hosted (app/fonts, latin + latin-ext) so builds never fetch Google Fonts.
+// Each file is a variable font listed once per weight, as Google's CSS does, so
+// weights outside the list keep snapping to the nearest one.
+const plusJakartaSans = localFont({
   variable: '--font-sans',
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700', '800'],
+  src: [
+    { path: './fonts/PlusJakartaSans.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/PlusJakartaSans.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/PlusJakartaSans.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/PlusJakartaSans.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/PlusJakartaSans.woff2', weight: '800', style: 'normal' },
+  ],
 })
 
-const playfairDisplay = Playfair_Display({
+const playfairDisplay = localFont({
   variable: '--font-heading',
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  style: ['normal', 'italic'],
+  adjustFontFallback: 'Times New Roman',
+  src: [
+    { path: './fonts/PlayfairDisplay.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/PlayfairDisplay.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/PlayfairDisplay-Italic.woff2', weight: '400', style: 'italic' },
+    { path: './fonts/PlayfairDisplay-Italic.woff2', weight: '700', style: 'italic' },
+  ],
 })
 
 export const metadata: Metadata = {

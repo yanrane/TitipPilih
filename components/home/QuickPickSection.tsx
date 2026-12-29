@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { ExternalLink, Sparkles, Star } from 'lucide-react'
 import { CategoryBadge } from '@/components/shared/CategoryBadge'
 import { formatRupiah } from '@/lib/utils'
-import { affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
+import { AFFILIATE_REL, affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
 import {
   SKIN_CONCERNS,
   pickQuickPickWinners,
@@ -166,7 +166,7 @@ export function QuickPickSection({ products }: QuickPickSectionProps) {
                     contentId: `quick-${activeConcern.id}-${winner.slug}`,
                   })}
                   target="_blank"
-                  rel="noopener noreferrer nofollow"
+                  rel={AFFILIATE_REL}
                   {...affiliateUmamiAttributes(
                     {
                       slug: winner.slug,
