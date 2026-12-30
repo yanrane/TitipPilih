@@ -3,13 +3,15 @@ import {
   CheckCircle2,
   ExternalLink,
   ListChecks,
+  Scale,
   Star,
   Timer,
   Wallet,
 } from 'lucide-react'
+import Link from 'next/link'
 import { CategoryBadge } from '@/components/shared/CategoryBadge'
 import { formatRupiah } from '@/lib/utils'
-import { affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
+import { AFFILIATE_REL, affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
 import { extractCocokUntuk, getConcernLabels } from '@/lib/quickPicks'
 import type { CategorySlug } from '@/types'
 
@@ -22,6 +24,10 @@ interface ReviewSummaryCardProps {
   priceMax?: number
   pros: string[]
   cons: string[]
+  /** Overrides cons[0] in the "1 Kekurangan Jujur" box. */
+  honestCon?: string
+  /** Shows a quick link to /bandingkan with this product pair. */
+  compareHref?: string
 }
 
 function capitalizeFirst(text: string): string {
@@ -37,12 +43,14 @@ export function ReviewSummaryCard({
   priceMax,
   pros,
   cons,
+  honestCon,
+  compareHref,
 }: ReviewSummaryCardProps) {
   const fromPros = extractCocokUntuk(pros)
   const concernLabels = getConcernLabels({ title, category, priceMin })
   const cocokUntuk =
     fromPros ?? (concernLabels.length > 0 ? concernLabels.join(' · ') : null)
-  const kekurangan = cons[0]
+  const kekurangan = honestCon ?? cons[0]
 
   const href = affiliateHref({
     slug,
@@ -124,12 +132,12 @@ export function ReviewSummaryCard({
       </dl>
 
       {kekurangan && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5">
-          <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-600" />
-          <p className="text-sm leading-snug text-foreground">
-            <span className="font-semibold">Perlu dipertimbangkan:</span>{' '}
-            <span className="text-muted-foreground">{kekurangan}</span>
-          </p>
+        <div className="mb-4 flex items-start gap-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-4">
+          <AlertTriangle size={20} className="mt-0.5 shrink-0 text-amber-600" />
+          <div>
+            <h3 className="text-sm font-bold lining-nums text-foreground">1 Kekurangan Jujur</h3>
+            <p className="mt-1 text-sm leading-snug text-foreground">{kekurangan}</p>
+          </div>
         </div>
       )}
 
@@ -137,7 +145,7 @@ export function ReviewSummaryCard({
         <a
           href={href}
           target="_blank"
-          rel="noopener noreferrer nofollow"
+          rel={AFFILIATE_REL}
           {...umami}
           className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
         >
@@ -151,6 +159,15 @@ export function ReviewSummaryCard({
           <ListChecks size={16} />
           Kelebihan &amp; Kekurangan
         </a>
+        {compareHref && (
+          <Link
+            href={compareHref}
+            className="flex items-center justify-center gap-2 rounded-xl border border-border bg-white/80 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            <Scale size={16} />
+            Bandingkan
+          </Link>
+        )}
       </div>
 
       <p className="mt-2.5 text-center text-[11px] text-muted-foreground sm:text-left">

@@ -5,6 +5,9 @@
 
 export const AFFILIATE_CLICK_EVENT = 'affiliate_click'
 
+/** `rel` for every link that leads to `/go/[slug]` or a marketplace. */
+export const AFFILIATE_REL = 'nofollow sponsored noopener noreferrer'
+
 export interface AffiliateUmamiParams {
   slug: string
   product: string

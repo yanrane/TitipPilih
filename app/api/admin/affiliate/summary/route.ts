@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { buildAffiliateSubId, cleanParam } from '@/lib/tracking'
 import { witaDayStartDaysAgo, witaStartOfDay } from '@/lib/affiliateAnalytics'
+import { botClickWhere, humanClickWhere, isBotUserAgent } from '@/lib/botDetection'
 
 function unauthorized() {
   return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 })
@@ -38,26 +39,29 @@ export async function GET(request: NextRequest) {
       rawLatest,
       rawReconciliationClicks,
       totalAllTime,
+      botToday,
+      botSevenDays,
+      botClicks,
     ] = await Promise.all([
       prisma.affiliateClick.count({ where: { createdAt: { gte: startToday } } }),
       prisma.affiliateClick.count({ where: { createdAt: { gte: start7Days } } }),
       prisma.affiliateClick.groupBy({
         by: ['productId', 'productSlug'],
-        where: { createdAt: { gte: start7Days } },
+        where: { createdAt: { gte: start7Days }, ...humanClickWhere },
         _count: { id: true },
         orderBy: { _count: { id: 'desc' } },
         take: 10,
       }),
       prisma.affiliateClick.groupBy({
         by: ['source'],
-        where: { createdAt: { gte: start7Days } },
+        where: { createdAt: { gte: start7Days }, ...humanClickWhere },
         _count: { id: true },
         orderBy: { _count: { id: 'desc' } },
         take: 10,
       }),
       prisma.affiliateClick.groupBy({
         by: ['contentId'],
-        where: { createdAt: { gte: start7Days }, contentId: { not: null } },
+        where: { createdAt: { gte: start7Days }, contentId: { not: null }, ...humanClickWhere },
         _count: { id: true },
         orderBy: { _count: { id: 'desc' } },
         take: 20,
@@ -65,7 +69,7 @@ export async function GET(request: NextRequest) {
       prisma.affiliateClick.findMany({
         orderBy: { createdAt: 'desc' },
         take: 100,
-        select: { productSlug: true, source: true, campaign: true, contentId: true, createdAt: true },
+        select: { productSlug: true, source: true, campaign: true, contentId: true, userAgent: true, createdAt: true },
       }),
       prisma.affiliateClick.findMany({
         where: { createdAt: { gte: start7Days } },
@@ -74,10 +78,14 @@ export async function GET(request: NextRequest) {
         select: { productSlug: true, source: true, campaign: true, contentId: true, createdAt: true },
       }),
       prisma.affiliateClick.count(),
+      prisma.affiliateClick.count({ where: { AND: [{ createdAt: { gte: startToday } }, botClickWhere] } }),
+      prisma.affiliateClick.count({ where: { AND: [{ createdAt: { gte: start7Days } }, botClickWhere] } }),
+      prisma.affiliateClick.count({ where: botClickWhere }),
     ])
 
-    const latest = rawLatest.map((click) => ({
+    const latest = rawLatest.map(({ userAgent, ...click }) => ({
       ...click,
+      isBot: isBotUserAgent(userAgent),
       subId: buildAffiliateSubId({
         source: click.source,
         campaign: click.campaign,
@@ -102,6 +110,14 @@ export async function GET(request: NextRequest) {
       today,
       sevenDays,
       totalAllTime,
+      // All-time split: humanClicks + botClicks === totalAllTime.
+      humanClicks: totalAllTime - botClicks,
+      botClicks,
+      breakdown: {
+        today: { humanClicks: today - botToday, botClicks: botToday },
+        sevenDays: { humanClicks: sevenDays - botSevenDays, botClicks: botSevenDays },
+      },
+      // Top lists below count human clicks only.
       topProducts: topProducts.map((p) => ({
         productSlug: p.productSlug,
         clicks: p._count.id,

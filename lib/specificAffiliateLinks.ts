@@ -134,6 +134,24 @@ export const specificAffiliateLinks: Record<string, string> = {
   "scarlett-shower-scrub": "https://shopee.co.id/universal-link/product/232792306/5432953516?gads_t_sig=gqRjZGVrxHCFomtpsTE0MjUxOnRzc19zZGtfa2V5omt20QABpGFsZ2_SAAAAZKNkZWvAomN0xEAAAAAMRoz0ZUjQw0QlRa--FjB0AKnHQPF7xv4DyGj9-GQwqn4zSdB6gztmw7ebmtsZs9FPJxlVqctc57WUE3IRqmNpcGhlcnRleHTEgQAAAAx30Klr0T0s8ejXQZfgGBNQFEFs0yYF502hNCUG-0XK-8rEJdEHy7F-Z5AKfL574S_BrhcMvR5CuRZF-ruiFUHA9zGc5Ddh-o1nYmOpRbsGk15eJU4zKd59uMx8itf6HbekSL7LT6YKCPrlonxkyrDaK1pUVm5NQUXm2jmu-A&utm_campaign=-&utm_content=----&utm_medium=affiliates&utm_source=an_11350100934"
 }
 
-export function getSpecificAffiliateLink(slug: string): string | undefined {
-  return specificAffiliateLinks[slug]
+// Before this date DB rows may hold search-result links, so the map above wins.
+const DB_SHORT_LINKS_TRUSTED_FROM = new Date('2026-12-30T00:00:00+08:00')
+
+/**
+ * Picks the marketplace URL for a product. A Shopee short link saved through the admin
+ * API after the cutoff wins; otherwise the generated map, then whatever the DB holds.
+ */
+export function resolveAffiliateUrl(
+  slug: string,
+  product: { affiliateUrl: string; updatedAt: Date } | null,
+): string | undefined {
+  if (
+    product?.affiliateUrl.startsWith('https://s.shopee.co.id/') &&
+    product.updatedAt >= DB_SHORT_LINKS_TRUSTED_FROM
+  ) {
+    return product.affiliateUrl
+  }
+  return Object.hasOwn(specificAffiliateLinks, slug)
+    ? specificAffiliateLinks[slug]
+    : product?.affiliateUrl
 }

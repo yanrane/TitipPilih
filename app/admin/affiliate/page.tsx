@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
+import { witaDayStartDaysAgo, witaStartOfDay } from '@/lib/affiliateAnalytics'
+import { botClickWhere, humanClickWhere, isBotUserAgent } from '@/lib/botDetection'
+import { AFFILIATE_REL } from '@/lib/umami'
 
 export const metadata: Metadata = {
   title: 'Affiliate Analytics | TitipPilih',
@@ -32,23 +35,26 @@ export default async function AffiliateDashboardPage({ searchParams }: Props) {
   }
 
   const now = new Date()
-  const startToday = new Date(now)
-  startToday.setHours(0, 0, 0, 0)
-  const start7Days = new Date(now)
-  start7Days.setDate(now.getDate() - 7)
+  const startToday = witaStartOfDay(now)
+  const start7Days = witaDayStartDaysAgo(now, 6)
 
-  const [today, sevenDays, totalAllTime, topProducts, topSources, latest] = await Promise.all([
+  const [today, sevenDays, totalAllTime, humanToday, humanSevenDays, botClicks, topProducts, topSources, latest] = await Promise.all([
     prisma.affiliateClick.count({ where: { createdAt: { gte: startToday } } }),
     prisma.affiliateClick.count({ where: { createdAt: { gte: start7Days } } }),
     prisma.affiliateClick.count(),
+    prisma.affiliateClick.count({ where: { createdAt: { gte: startToday }, ...humanClickWhere } }),
+    prisma.affiliateClick.count({ where: { createdAt: { gte: start7Days }, ...humanClickWhere } }),
+    prisma.affiliateClick.count({ where: botClickWhere }),
     prisma.affiliateClick.groupBy({
       by: ['productId', 'productSlug'],
+      where: { createdAt: { gte: start7Days }, ...humanClickWhere },
       _count: { id: true },
       orderBy: { _count: { id: 'desc' } },
       take: 10,
     }),
     prisma.affiliateClick.groupBy({
       by: ['source'],
+      where: { createdAt: { gte: start7Days }, ...humanClickWhere },
       _count: { id: true },
       orderBy: { _count: { id: 'desc' } },
       take: 10,
@@ -56,7 +62,7 @@ export default async function AffiliateDashboardPage({ searchParams }: Props) {
     prisma.affiliateClick.findMany({
       orderBy: { createdAt: 'desc' },
       take: 15,
-      select: { productSlug: true, source: true, campaign: true, contentId: true, createdAt: true },
+      select: { productSlug: true, source: true, campaign: true, contentId: true, userAgent: true, createdAt: true },
     }),
   ])
 
@@ -76,14 +82,14 @@ export default async function AffiliateDashboardPage({ searchParams }: Props) {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <StatCard label="Hari Ini" value={today} color="text-green-400" />
-          <StatCard label="7 Hari" value={sevenDays} color="text-blue-400" />
-          <StatCard label="Total" value={totalAllTime} color="text-teal-400" />
+          <StatCard label="Manusia Hari Ini" value={humanToday} note={`${(today - humanToday).toLocaleString('id-ID')} bot`} color="text-green-400" />
+          <StatCard label="Manusia 7 Hari" value={humanSevenDays} note={`${(sevenDays - humanSevenDays).toLocaleString('id-ID')} bot`} color="text-blue-400" />
+          <StatCard label="Manusia Total" value={totalAllTime - botClicks} note={`${botClicks.toLocaleString('id-ID')} bot · ${totalAllTime.toLocaleString('id-ID')} semua klik`} color="text-teal-400" />
         </div>
 
         {/* Top Products */}
         <section className="mb-8">
-          <h2 className="text-lg font-semibold mb-3">🔥 Top Produk (7 hari)</h2>
+          <h2 className="text-lg font-semibold mb-3">🔥 Top Produk (7 hari, manusia)</h2>
           {topProducts.length === 0 ? (
             <p className="text-sm text-slate-500">Belum ada data klik.</p>
           ) : (
@@ -102,6 +108,7 @@ export default async function AffiliateDashboardPage({ searchParams }: Props) {
                         <a
                           href={`/go/${p.productSlug}?src=admin-test`}
                           target="_blank"
+                          rel={AFFILIATE_REL}
                           className="text-teal-400 hover:underline"
                         >
                           {p.productSlug.replace(/-/g, ' ')}
@@ -118,7 +125,7 @@ export default async function AffiliateDashboardPage({ searchParams }: Props) {
 
         {/* Top Sources */}
         <section className="mb-8">
-          <h2 className="text-lg font-semibold mb-3">📱 Sumber Trafik (7 hari)</h2>
+          <h2 className="text-lg font-semibold mb-3">📱 Sumber Trafik (7 hari, manusia)</h2>
           {topSources.length === 0 ? (
             <p className="text-sm text-slate-500">Belum ada data sumber trafik.</p>
           ) : (
@@ -180,6 +187,7 @@ export default async function AffiliateDashboardPage({ searchParams }: Props) {
                         <a
                           href={`/go/${click.productSlug}?src=admin-test`}
                           target="_blank"
+                          rel={AFFILIATE_REL}
                           className="text-teal-400 hover:underline"
                         >
                           {click.productSlug.replace(/-/g, ' ')}
@@ -188,6 +196,7 @@ export default async function AffiliateDashboardPage({ searchParams }: Props) {
                       <td className="px-4 py-2.5">
                         <SourceBadge source={click.source} />
                         {click.source || '-'}
+                        {isBotUserAgent(click.userAgent) && <span className="ml-1.5 text-[10px] text-amber-400">bot</span>}
                       </td>
                       <td className="px-4 py-2.5 text-slate-400">{click.campaign || '-'}</td>
                       <td className="px-4 py-2.5 text-slate-400 text-xs">{click.contentId || '-'}</td>
@@ -225,11 +234,12 @@ export default async function AffiliateDashboardPage({ searchParams }: Props) {
 
 // ── Sub-components ──────────────────────────────────────────────────────────
 
-function StatCard({ label, value, color }: { label: string; value: number; color: string }) {
+function StatCard({ label, value, note, color }: { label: string; value: number; note: string; color: string }) {
   return (
     <div className="bg-[#1E293B] border border-white/10 rounded-xl p-5">
       <p className="text-sm text-slate-400 mb-1">{label}</p>
       <p className={`text-3xl font-bold ${color}`}>{value.toLocaleString('id-ID')}</p>
+      <p className="text-xs text-slate-500 mt-1">{note}</p>
     </div>
   )
 }

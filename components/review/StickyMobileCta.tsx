@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import { formatRupiah } from '@/lib/utils'
-import { affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
+import { AFFILIATE_REL, affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
 
 interface StickyMobileCtaProps {
   slug: string
@@ -40,7 +40,7 @@ export function StickyMobileCta({ slug, title, priceMin }: StickyMobileCtaProps)
         <a
           href={href}
           target="_blank"
-          rel="noopener noreferrer nofollow"
+          rel={AFFILIATE_REL}
           {...umami}
           className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-3 text-xs font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
         >

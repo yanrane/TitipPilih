@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { AFFILIATE_REL } from '@/lib/umami'
 
 const CATEGORIES = ['serum', 'moisturizer', 'sunscreen', 'cleanser', 'toner', 'eyecare', 'bodycare']
 
@@ -39,10 +40,12 @@ export default function AdminProdukPage() {
   const [editId, setEditId] = useState<string | null>(null)
   const [filterCat, setFilterCat] = useState('semua')
 
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async (authToken: string) => {
     setLoading(true)
     try {
-      const res = await fetch('/api/products?limit=100')
+      const res = await fetch('/api/products?limit=500', {
+        headers: { Authorization: `Bearer ${authToken}` },
+      })
       const data = await res.json()
       if (data.ok) setProducts(data.products)
     } finally {
@@ -52,7 +55,7 @@ export default function AdminProdukPage() {
 
   useEffect(() => {
     const saved = sessionStorage.getItem('tp_admin_token') ?? ''
-    if (saved) { setSavedToken(saved); fetchProducts() }
+    if (saved) { setSavedToken(saved); fetchProducts(saved) }
   }, [fetchProducts])
 
   function handleLogin(e: React.FormEvent) {
@@ -60,7 +63,7 @@ export default function AdminProdukPage() {
     if (!token.trim()) return
     sessionStorage.setItem('tp_admin_token', token.trim())
     setSavedToken(token.trim())
-    fetchProducts()
+    fetchProducts(token.trim())
   }
 
   function flash(type: 'ok' | 'err', text: string) {
@@ -100,7 +103,7 @@ export default function AdminProdukPage() {
         })
         const data = await res.json()
         flash(data.ok ? 'ok' : 'err', data.message)
-        if (data.ok) { setEditId(null); setForm(empty); fetchProducts() }
+        if (data.ok) { setEditId(null); setForm(empty); fetchProducts(savedToken) }
       } else {
         const res = await fetch('/api/products', {
           method: 'POST',
@@ -109,7 +112,7 @@ export default function AdminProdukPage() {
         })
         const data = await res.json()
         flash(data.ok ? 'ok' : 'err', data.message)
-        if (data.ok) { setForm(empty); fetchProducts() }
+        if (data.ok) { setForm(empty); fetchProducts(savedToken) }
       }
     } catch {
       flash('err', 'Gagal kirim ke server')
@@ -125,7 +128,7 @@ export default function AdminProdukPage() {
       })
       const data = await res.json()
       flash(data.ok ? 'ok' : 'err', data.message)
-      if (data.ok) fetchProducts()
+      if (data.ok) fetchProducts(savedToken)
     } catch {
       flash('err', 'Gagal hapus')
     }
@@ -240,7 +243,7 @@ export default function AdminProdukPage() {
             <div className="sm:col-span-2 flex flex-col gap-1.5">
               <label className="text-xs text-slate-400 uppercase tracking-wide">URL Affiliate (Shopee/Tokopedia) *</label>
               <input value={form.url} onChange={e => setForm(f => ({ ...f, url: e.target.value }))}
-                placeholder="https://shopee.co.id/produk-i.123.456"
+                placeholder="https://s.shopee.co.id/xxxxxxxx"
                 className="bg-[#0F172A] border border-white/20 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500" />
             </div>
 
@@ -323,7 +326,7 @@ export default function AdminProdukPage() {
                   </div>
                   <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-slate-400">
                     <span>Rp {p.priceMin.toLocaleString('id-ID')}{p.priceMax ? ` – ${p.priceMax.toLocaleString('id-ID')}` : ''}</span>
-                    <a href={p.affiliateUrl} target="_blank" rel="noopener noreferrer nofollow"
+                    <a href={p.affiliateUrl} target="_blank" rel={AFFILIATE_REL}
                       className="text-teal-400 hover:underline truncate max-w-xs">
                       {p.affiliateUrl}
                     </a>

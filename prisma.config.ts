@@ -5,6 +5,7 @@ config()
 
 export default defineConfig({
   datasource: {
-    url: process.env.DATABASE_URL,
+    // Migrations need Neon's direct host; the app itself uses the pooled DATABASE_URL.
+    url: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL,
   },
 })

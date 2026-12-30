@@ -6,10 +6,12 @@ import { ArticleBody } from '@/components/review/ArticleBody'
 import { ProsConsCard } from '@/components/review/ProsConsCard'
 import { ProductSidebar } from '@/components/review/ProductSidebar'
 import { RelatedReviews } from '@/components/review/RelatedReviews'
+import { ProductPairing } from '@/components/review/ProductPairing'
 import { ReviewSummaryCard } from '@/components/review/ReviewSummaryCard'
 import { StickyMobileCta } from '@/components/review/StickyMobileCta'
 import { getReviewBySlug } from '@/lib/db/reviews'
 import { isProductAffiliateUrl } from '@/lib/reviewInsights'
+import { getProductPairing } from '@/lib/productPairings'
 
 export const dynamic = 'force-dynamic'
 
@@ -107,6 +109,7 @@ export default async function ReviewPage({ params }: Props) {
 
   const categoryLabel = categoryLabels[review.category] ?? review.category
   const isProductReview = isProductAffiliateUrl(review.affiliateUrl)
+  const pairing = getProductPairing(slug)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -190,6 +193,8 @@ export default async function ReviewPage({ params }: Props) {
               priceMax={review.priceMax}
               pros={review.pros}
               cons={review.cons}
+              honestCon={pairing?.honestCon}
+              compareHref={pairing && `/bandingkan?a=${slug}&b=${pairing.compareWith}`}
             />
           </div>
         )}
@@ -204,6 +209,12 @@ export default async function ReviewPage({ params }: Props) {
             />
 
             <ProsConsCard pros={review.pros} cons={review.cons} />
+
+            {pairing && (
+              <Suspense fallback={null}>
+                <ProductPairing currentSlug={slug} pairs={pairing.pairs} />
+              </Suspense>
+            )}
 
             <Suspense fallback={<RelatedReviewsSkeleton />}>
               <RelatedReviews currentSlug={slug} category={review.category} />

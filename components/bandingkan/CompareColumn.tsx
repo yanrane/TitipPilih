@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { CategoryBadge } from '@/components/shared/CategoryBadge'
 import { formatRupiah } from '@/lib/utils'
-import { affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
+import { AFFILIATE_REL, affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
 import { extractCocokUntuk, getConcernLabels } from '@/lib/quickPicks'
 import type { ReviewData } from '@/lib/db/reviews'
 
@@ -144,7 +144,7 @@ export function CompareColumn({ review, other }: CompareColumnProps) {
               contentId: `compare-${review.slug}`,
             })}
             target="_blank"
-            rel="noopener noreferrer nofollow"
+            rel={AFFILIATE_REL}
             {...affiliateUmamiAttributes({
               slug: review.slug,
               product: review.title,
