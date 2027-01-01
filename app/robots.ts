@@ -6,7 +6,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/admin/'],
+        // /go/ are outbound affiliate redirects: never index, never crawl.
+        disallow: ['/api/', '/admin/', '/go/'],
       },
     ],
     sitemap: 'https://titippilih.id/sitemap.xml',

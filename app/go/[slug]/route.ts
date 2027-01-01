@@ -2,8 +2,16 @@ import { after, NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { resolveAffiliateUrl } from '@/lib/specificAffiliateLinks'
 import { appendAffiliateTrackingParams, cleanParam, getClientIp, hashIp } from '@/lib/tracking'
+import { analyzeClickRequest } from '@/lib/botDetection'
 
 type Params = Promise<{ slug: string }>
+
+/** Redirect helper: /go/ URLs are affiliate redirects, never search results. */
+function redirectNoIndex(url: URL | string) {
+  const response = NextResponse.redirect(url, 302)
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  return response
+}
 
 export async function GET(request: NextRequest, segmentData: { params: Params }) {
   const { slug } = await segmentData.params
@@ -25,7 +33,7 @@ export async function GET(request: NextRequest, segmentData: { params: Params })
 
   // If product not found, redirect to homepage
   if (!affiliateUrl) {
-    return NextResponse.redirect(new URL('/', request.url), 302)
+    return redirectNoIndex(new URL('/', request.url))
   }
 
   const url = new URL(request.url)
@@ -33,8 +41,14 @@ export async function GET(request: NextRequest, segmentData: { params: Params })
   const campaign = cleanParam(url.searchParams.get('utm_campaign'), 128)
   const contentId = cleanParam(url.searchParams.get('cid'), 128)
 
+  // Classify the click from its method + headers (UA, prefetch, Accept-Language,
+  // sec-fetch-*): catches headless/script traffic that spoofs a normal Chrome UA.
+  // Bots are still logged — their stored User-Agent carries a ` [bot:<signal>]`
+  // marker so the admin summary can split them without a DB migration.
+  const { signal: botSignal, storedUserAgent } = analyzeClickRequest(request)
+
   // Log after the response: never blocks the redirect, and Vercel keeps the function
-  // alive until the insert finishes. Bots are logged too; reports split them by userAgent.
+  // alive until the insert finishes.
   if (product) {
     const data = {
       productId: product.id,
@@ -43,7 +57,7 @@ export async function GET(request: NextRequest, segmentData: { params: Params })
       campaign,
       contentId,
       referrer: request.headers.get('referer'),
-      userAgent: request.headers.get('user-agent'),
+      userAgent: storedUserAgent,
       ipHash: hashIp(getClientIp(request)),
     }
     after(() =>
@@ -60,6 +74,11 @@ export async function GET(request: NextRequest, segmentData: { params: Params })
     productSlug: slug,
   })
 
+  // Cheap observability for the Vercel function log: which signal flagged it.
+  if (botSignal) {
+    console.info(`[affiliate-tracking] bot click (${botSignal}) on ${slug}`)
+  }
+
   // Redirect user to Shopee affiliate URL with marketplace-side sub_id tracking
-  return NextResponse.redirect(destinationUrl, 302)
+  return redirectNoIndex(destinationUrl)
 }
