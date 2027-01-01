@@ -362,6 +362,100 @@ export const PRODUCT_FIXES: Record<string, ProductFix> = {
     priceMin: 86_400,
     note: PROMO,
   },
+  'cetaphil-gentle-skin-cleanser': {
+    was: 'Cetaphil Gentle Skin Cleanser',
+    title: 'Cetaphil Gentle Skin Cleanser 1000ml',
+    priceMin: 324_400,
+    note: VOUCHER,
+  },
+  'bioderma-atoderm-creme-ultra': {
+    was: 'Bioderma Atoderm Creme Ultra',
+    title: 'Bioderma Atoderm Creme Ultra 500ml',
+    priceMin: 322_000,
+    note: VOUCHER,
+  },
+  'cetaphil-gentle-cleanser': {
+    was: 'Cetaphil Gentle Skin Cleanser 250ml',
+    title: 'Cetaphil Gentle Skin Cleanser 250ml',
+    priceMin: 158_053,
+    note: PROMO,
+  },
+  'senka-perfect-whip-fresh': {
+    was: 'Senka Perfect Whip Fresh',
+    title: 'Senka Perfect Whip Fresh 100g',
+    priceMin: 75_350,
+  },
+  'avoskin-miraculous-refining-toner-aha-bha-pha': {
+    was: 'Avoskin Miraculous Refining Toner AHA BHA PHA',
+    title: 'Avoskin Miraculous Refining Toner AHA BHA PHA 100ml',
+    priceMin: 158_000,
+    note: `${VOUCHER}. Toko juga menjual paket, jadi cek varian yang kamu pilih`,
+  },
+  'erha-acneact-witch-hazel-toner': {
+    was: 'ERHA AcneAct Witch Hazel Toner',
+    title: 'ERHA AcneAct Witch Hazel & Chamomile Acne Blemish Toner 100ml',
+    priceMin: 103_000,
+    note: VOUCHER,
+  },
+  'avoskin-natural-sublime-facial-cleanser': {
+    was: 'Avoskin Natural Sublime Facial Cleanser',
+    title: 'Avoskin Natural Sublime Facial Cleanser 100ml',
+    priceMin: 106_000,
+    note: `${PROMO}. Toko juga menjual paket, jadi cek varian yang kamu pilih`,
+  },
+  'nacific-fresh-herb-origin-toner': {
+    was: 'Nacific Fresh Herb Origin Toner',
+    title: 'Nacific Fresh Herb Origin Toner 150ml',
+    priceMin: 146_280,
+    note: `${PROMO}. Toko juga menjual paket, jadi cek varian yang kamu pilih`,
+  },
+  'hada-labo-gokujyun-ultimate-moisturizing-milk': {
+    was: 'Hada Labo Gokujyun Ultimate Moisturizing Milk',
+    title: 'Hada Labo Gokujyun Ultimate Moisturizing Milk 100ml',
+    priceMin: 58_900,
+    note: PROMO,
+  },
+  'scarlett-brightening-facial-wash': {
+    was: 'Scarlett Brightening Facial Wash',
+    title: 'Scarlett Brightening Facial Wash',
+    priceMin: 58_200,
+    note: `${VOUCHER}. Toko juga menjual isi 2 dan isi 3, jadi cek varian yang kamu pilih`,
+  },
+  'cosrx-low-ph-good-morning-gel-cleanser': {
+    was: 'COSRX Low pH Good Morning Gel Cleanser',
+    title: 'COSRX Low pH Good Morning Gel Cleanser 150ml',
+    priceMin: 100_750,
+    note: `${PROMO}. Harga normalnya Rp 155.000`,
+  },
+  'cosrx-aha-bha-clarifying-treatment-toner': {
+    was: 'COSRX AHA BHA Clarifying Treatment Toner',
+    title: 'COSRX AHA BHA Clarifying Treatment Toner 150ml',
+    priceMin: 140_000,
+    note: PROMO,
+  },
+  'wardah-crystal-secret-facial-wash': {
+    was: 'Wardah Crystal Secret Facial Wash',
+    title: 'Wardah Crystal Secret Foaming Cleanser 100ml',
+    priceMin: 41_500,
+    note: PROMO,
+  },
+  'whitelab-ph-balanced-facial-cleanser': {
+    was: 'Whitelab pH-Balanced Facial Cleanser',
+    title: 'Whitelab pH-Balanced Facial Cleanser',
+    priceMin: 50_350,
+    note: PROMO,
+  },
+  'emina-bright-stuff-face-wash': {
+    was: 'Emina Bright Stuff Face Wash',
+    title: 'Emina Bright Stuff Face Wash 50ml',
+    priceMin: 21_500,
+  },
+  'emina-ms-pimple-acne-solution-moisturizing-gel': {
+    was: 'Emina Ms Pimple Acne Solution Moisturizing Gel',
+    title: 'Emina Ms Pimple Acne Solution Moisturizing Gel 20ml',
+    priceMin: 28_000,
+    note: VOUCHER,
+  },
 }
 
 /** Products that cannot be bought at their link, whose link sells something else, or that
@@ -401,6 +495,10 @@ export const HIDDEN_SLUGS = new Set([
   'dear-me-beauty-skin-barrier-water-cream', // sold out
   'facetology-triple-care-sunscreen-spf40-pa', // sold out
   'nivea-sun-triple-protect-extra-radiance-spf50', // sold out, and it is a body sunscreen
+  'skintific-amino-acid-ultra-gentle-cleansing-mousse', // sold out
+  'benton-aloe-bha-skin-toner', // sold out
+  'cetaphil-moisturizing-cream', // archived by the seller
+  'dear-me-beauty-30-seconds-meltaway-cleansing-balm', // private seller, inactive for weeks, nothing sold
 ])
 
 interface ProductRow {
