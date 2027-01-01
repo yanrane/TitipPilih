@@ -1,12 +1,25 @@
+import type { Source } from '@/lib/productFacts'
+import { BUNDLE, packOf } from '@/lib/productNotes'
 import type { CategorySlug, ProductCardProps } from '@/types'
 
 // Editorial guides live at /review/[slug] next to product pages (their URLs are indexed).
 // Products are picked from the catalog by the rule each guide states to the reader.
 
+export interface ComparisonRow {
+  slug: string
+  title: string
+  priceMin: number
+  size?: string
+  pricePerUnit?: string
+  note: string
+}
+
 export interface GuideStep {
   heading: string
   text: string
   products: ProductCardProps[]
+  /** Price table; `label` heads the column that holds each row's note. */
+  table?: { label: string; rows: ComparisonRow[] }
 }
 
 export interface Guide {
@@ -16,19 +29,19 @@ export interface Guide {
   category: CategorySlug
   intro: string
   method: string
+  sources?: Source[]
   build: (catalog: ProductCardProps[]) => GuideStep[]
 }
 
 const LOCAL_BRANDS =
-  /^(azarine|npure|the originote|dear me beauty|erha|wardah|emina|somethinc|avoskin|whitelab|facetology|true to skin|hanasui)\b/i
+  /^(azarine|npure|the originote|dear me beauty|erha|wardah|emina|somethinc|avoskin|whitelab|facetology|true to skin|hanasui|scarlett|joylab)\b/i
 
 const byPrice = (a: ProductCardProps, b: ProductCardProps) => a.priceMin - b.priceMin
 
-/** Cheapest SPF50+ sunscreen of each local brand. */
-export function pickLocalSunscreens(catalog: ProductCardProps[], limit = 7): ProductCardProps[] {
+/** Cheapest matching product of each local brand. */
+function cheapestPerLocalBrand(products: ProductCardProps[], limit: number): ProductCardProps[] {
   const seen = new Set<string>()
-  return catalog
-    .filter((p) => p.category === 'sunscreen' && /SPF\s?50/i.test(p.title))
+  return [...products]
     .sort(byPrice)
     .filter((p) => {
       const brand = p.title.match(LOCAL_BRANDS)?.[1].toLowerCase()
@@ -38,6 +51,57 @@ export function pickLocalSunscreens(catalog: ProductCardProps[], limit = 7): Pro
     })
     .slice(0, limit)
 }
+
+export const pickLocalSunscreens = (catalog: ProductCardProps[], limit = 7) =>
+  cheapestPerLocalBrand(catalog.filter((p) => p.category === 'sunscreen' && /SPF\s?50/i.test(p.title)), limit)
+
+/** Single face washes only: no bundles, no listings that mix two products. */
+export const pickLocalCleansers = (catalog: ProductCardProps[], limit = 7) =>
+  cheapestPerLocalBrand(
+    catalog.filter((p) => p.category === 'cleanser' && !BUNDLE.test(p.title) && !/\batau\b/i.test(p.title)),
+    limit,
+  )
+
+const niacinamidePercent = (title: string) =>
+  title.match(/(\d+)%\s+niacinamide|niacinamide\s+(\d+)%/i)?.slice(1).find(Boolean)
+
+/** Serums that print their niacinamide percentage in the product name. */
+export const pickNiacinamideSerums = (catalog: ProductCardProps[]) =>
+  catalog.filter((p) => p.category === 'serum' && !BUNDLE.test(p.title) && niacinamidePercent(p.title))
+
+/** Cheapest per ml or gram first; products without one clear size go last. */
+export function compareRows(
+  products: ProductCardProps[],
+  note: (product: ProductCardProps) => string,
+): ComparisonRow[] {
+  const unitPrice = (p: ProductCardProps) => {
+    const size = packOf(p)?.size
+    return size ? p.priceMin / parseInt(size) : Infinity
+  }
+  return [...products]
+    .sort((a, b) => unitPrice(a) - unitPrice(b) || byPrice(a, b))
+    .map((p) => ({ slug: p.slug, title: p.title, priceMin: p.priceMin, ...packOf(p), note: note(p) }))
+}
+
+// What each pack in our product photo says. Ingredient lists online are often for an older formula.
+const CLEANSER_LABEL: Partial<Record<string, string>> = {
+  'emina-bright-stuff-face-wash': 'Oxybiome, niacinamide',
+  'wardah-crystal-secret-facial-wash': 'NMF Amino, AHA, PHA',
+  'azarine-hydrasoothe-gentle-facial-wash': 'Salicylic acid, Turkish rhubarb',
+  'whitelab-ph-balanced-facial-cleanser': 'Amino cleanser, oat, niacinamide, pH 5,5',
+  'scarlett-brightening-facial-wash': 'Glutathione, aloe vera, vitamin E',
+  'somethinc-low-ph-gentle-jelly-cleanser': 'Low pH',
+  'avoskin-natural-sublime-facial-cleanser': 'Gentle, low pH',
+}
+
+const bpomSearch = (name: string): Source => ({
+  label: `BPOM: ${name}`,
+  url: `https://cekbpom.pom.go.id/all-produk?query=${encodeURIComponent(name)}`,
+})
+const inci = (name: string, slug: string): Source => ({
+  label: `INCIDecoder (diunggah pengguna): ${name}`,
+  url: `https://incidecoder.com/products/${slug}`,
+})
 
 function cheapest(catalog: ProductCardProps[], category: CategorySlug, pattern: RegExp) {
   return catalog
@@ -150,6 +214,116 @@ export const GUIDES: Guide[] = [
         heading: 'Kesimpulan',
         text: 'Pertimbangkan kalau kamu mencari sunscreen SPF 50+ PA++++ berbentuk serum. Lewati kalau alasan utamamu PDRN dan harapan kulit awet muda, karena bukti PDRN oles belum cukup. Lihat varian Acne Care atau Active Pro bila kebutuhanmu kulit berjerawat atau kegiatan luar ruangan yang berkeringat.',
         products: [],
+      },
+    ],
+  },
+  {
+    slug: 'perbandingan-serum-niacinamide',
+    title: 'Perbandingan Serum Niacinamide: Kadar dan Harga per ml',
+    description:
+      'Serum niacinamide 5%, 10%, dan 12% dari Hanasui, The Originote, Whitelab, Avoskin, Somethinc, dan Skintific dibandingkan dari kadar, isi, dan harga per ml.',
+    category: 'serum',
+    intro:
+      'Angka besar di botol mudah menarik perhatian: 5%, 10%, 12%. Padahal kadar tertinggi belum tentu pilihan terbaik, dan botol termurah belum tentu paling hemat. Di sini kamu bisa membandingkan kadar, isi, dan harga per ml dalam satu tabel.',
+    method:
+      'Kami mengambil semua serum satuan di katalog yang mencantumkan persentase niacinamide di nama produknya, lalu mengurutkannya dari harga per ml terendah. Ini bukan peringkat kualitas, dan kami belum menguji produknya. Sumber dicek 1 Januari 2027.',
+    sources: [
+      { label: 'Uji niacinamide 5%, 50 perempuan, 12 minggu (Bissett dkk., 2004)', url: 'https://pubmed.ncbi.nlm.nih.gov/18492135/' },
+      { label: 'Uji niacinamide 5% pada hiperpigmentasi (Hakozaki dkk., 2002)', url: 'https://pubmed.ncbi.nlm.nih.gov/12100180/' },
+      bpomSearch('Your Skin Bae Niacinamide 12%'),
+      bpomSearch('N10-Dose'),
+      bpomSearch('10% Niacinamide Brightening Serum'),
+      inci('Hanasui', 'hanasui-power-bright-expert-serum'),
+      inci('Whitelab', 'whitelab-n10-dose-brightening-serum-upgraded-formula'),
+      inci('Avoskin', 'avoskin-your-skin-bae-niacinamide-12-centella-asiatica'),
+      inci('Somethinc', 'somethinc-5-niacinamide-moisture-sabi-beet-serum'),
+      inci('Skintific', 'skintific-10-niacinamide-brightening-serum'),
+    ],
+    build: (catalog) => [
+      {
+        heading: 'Tabel perbandingan',
+        text: 'Harga per ml dihitung dari harga mulai di katalog dibagi isi di nama produk. Bila isinya tidak tertulis di nama produk, kami tidak menebaknya. Cek varian yang kamu pilih di toko, karena harga mulai bisa berlaku untuk ukuran terkecil.',
+        products: [],
+        table: {
+          label: 'Niacinamide',
+          rows: compareRows(pickNiacinamideSerums(catalog), (p) => `${niacinamidePercent(p.title)}%`),
+        },
+      },
+      {
+        heading: 'Apakah 10% lebih baik daripada 5%?',
+        text: 'Belum tentu. Dalam uji 12 minggu pada 50 perempuan usia 40 sampai 60 tahun, pelembap dengan niacinamide 5% membuat noda gelap dan garis halus tampak berkurang dibanding pelembap yang sama tanpa niacinamide, dan kulit peserta menerimanya dengan baik. Uji lain pada 18 orang dengan hiperpigmentasi juga memakai kadar 5%.\n\nDua catatan: penelitinya bekerja di perusahaan kosmetik, dan yang diuji bukan serum di daftar ini. Kami belum menemukan uji yang membandingkan 5% dan 10% secara langsung, jadi jangan membayar lebih hanya karena angkanya lebih besar.',
+        products: [],
+      },
+      {
+        heading: 'Mulai dari kadar berapa?',
+        text: 'Kalau kamu baru mulai atau kulitmu mudah perih, 5% adalah titik awal yang masuk akal karena kadar itu yang dipakai dalam uji di atas. Kalau kulitmu sudah terbiasa dengan niacinamide, 10% atau 12% bisa dipertimbangkan.\n\nBerapa pun kadarnya, coba dulu di area kecil selama beberapa hari. Hentikan bila perih atau kemerahan tidak mereda.',
+        products: [],
+      },
+      {
+        heading: 'Selain niacinamide, apa bedanya?',
+        text: 'Somethinc: ada ekstrak bit dan air centella. Daftar bahan yang kami temukan tidak mencantumkan pewangi.\n\nHanasui: ada ekstrak licorice. Daftar bahan dari tahun 2022 tidak mencantumkan pewangi.\n\nThe Originote: kemasannya menyebut sodium hyaluronate. Kami belum menemukan daftar bahan lengkap yang bisa ditautkan, jadi baca kemasannya.\n\nWhitelab: ada beberapa bentuk hyaluronic acid. Daftar bahannya mencantumkan pewangi (parfum). BPOM mencatat tiga pendaftaran untuk nama ini, jadi formulanya bisa berbeda antar kemasan.\n\nAvoskin: dipadukan dengan centella. Daftar bahan dari tahun 2020 pendek, 12 bahan, tanpa pewangi.\n\nSkintific: kemasannya menyebut alpha arbutin, ceramide, dan centella. Daftar bahan dari tahun 2021 mencantumkan pewangi.\n\nFormula bisa berubah, jadi daftar di kemasan yang kamu terima tetap yang paling benar.',
+        products: [],
+      },
+      {
+        heading: 'Cara pakai',
+        text: 'Pakai setelah toner dan sebelum pelembap. Tambahkan satu serum baru dalam satu waktu supaya mudah mengenali penyebabnya bila kulit bereaksi. Di pagi hari, tutup dengan sunscreen, karena paparan matahari bisa menggelapkan noda lagi.\n\nBeri waktu. Uji di atas berlangsung 4 sampai 12 minggu, bukan beberapa hari.',
+        products: [],
+      },
+      {
+        heading: 'Jadi, pilih yang mana?',
+        text: 'Utamakan hemat: lihat baris teratas tabel. Baru mulai atau mudah perih: pilih yang 5%. Menghindari pewangi: mulai dari yang daftar bahannya tidak mencantumkan pewangi, lalu cocokkan lagi di kemasan.\n\nBuka halaman tiap produk untuk harga terbaru dan hal yang perlu dicek sebelum membeli.',
+        products: compareRows(pickNiacinamideSerums(catalog), () => '').flatMap(
+          ({ slug }) => catalog.find((p) => p.slug === slug) ?? [],
+        ),
+      },
+    ],
+  },
+  {
+    slug: 'sabun-muka-lokal-termurah',
+    title: 'Sabun Muka Lokal Termurah, Dibandingkan per ml',
+    description:
+      'Sabun muka merek lokal termurah di katalog TitipPilih, seperti Emina, Wardah, dan Azarine, dibandingkan dari isi, harga per ml, dan kandungan di kemasan.',
+    category: 'cleanser',
+    intro:
+      'Sabun muka dibilas dalam hitungan detik dan habis dalam beberapa minggu. Jadi yang dicari bukan kandungan paling ramai, tetapi yang lembut, cocok, dan sanggup dibeli terus. Harga di rak saja bisa menipu, karena isi tiap tube berbeda.',
+    method:
+      'Kami mengambil sabun muka satuan merek lokal di katalog, satu produk termurah per merek, paling banyak tujuh. Paket dan produk isi ganda tidak dihitung. Ini bukan peringkat kualitas, dan kami belum menguji produknya. Sumber dicek 1 Januari 2027.',
+    sources: [
+      { label: 'American Academy of Dermatology: Face washing 101', url: 'https://www.aad.org/public/everyday-care/skin-care-basics/care/face-washing-101' },
+      bpomSearch('Bright Stuff Face Wash'),
+      bpomSearch('Crystal Secret NMF Amino'),
+      bpomSearch('Acne Gentle Cleansing Foam'),
+      bpomSearch('pH Balanced Facial Cleanser'),
+      bpomSearch('Low pH Gentle Jelly Cleanser'),
+      bpomSearch('Natural Sublime Facial Cleanser'),
+      inci('Wardah', 'wardah-crystal-secret-nmf-amino-aha-pha-clarifying-foaming-cleanser'),
+      inci('Azarine', 'azarine-acne-gentle-cleansing-foam'),
+      inci('Somethinc', 'somethinc-low-ph-gentle-jelly-cleanser'),
+    ],
+    build: (catalog) => [
+      {
+        heading: 'Tabel perbandingan',
+        text: 'Diurutkan dari harga per ml terendah. Tube kecil sering terlihat paling murah, padahal harga per ml-nya belum tentu. Bila nama produk tidak mencantumkan satu ukuran yang jelas, kami tidak menebaknya.',
+        products: [],
+        table: {
+          label: 'Tertulis di kemasan',
+          rows: compareRows(pickLocalCleansers(catalog), (p) => CLEANSER_LABEL[p.slug] ?? 'Cek kemasan'),
+        },
+      },
+      {
+        heading: 'Yang perlu dicari di sabun muka',
+        text: 'American Academy of Dermatology menyarankan pembersih yang lembut, tidak kasar, dan tidak mengandung alkohol. Cuci muka dua kali sehari dan setelah berkeringat banyak, dengan air suam-suam kuku dan ujung jari, bukan spons atau waslap. Keringkan dengan ditepuk.\n\nKlaim mencerahkan jangan dijadikan alasan utama, karena sabun muka hanya menempel sebentar lalu dibilas.',
+        products: [],
+      },
+      {
+        heading: 'Catatan tiap produk',
+        text: 'Emina Bright Stuff: kemasan sekarang bertuliskan "New Formula", jadi daftar bahan lama yang beredar di internet belum tentu berlaku. Tulisan "14 days brighter skin" adalah klaim merek.\n\nWardah Crystal Secret: memuat asam eksfoliasi (AHA dan PHA), pewangi, dan sodium laureth sulfate. Kurang pas sebagai pilihan pertama untuk kulit sensitif, dan hati-hati bila kamu sudah memakai toner eksfoliasi.\n\nAzarine Acne Gentle: memuat salicylic acid dan ditujukan untuk kulit berminyak. Daftar bahan dari tahun 2021 juga mencantumkan alkohol dan pewangi. Foto di toko menulis 40 ml sedangkan nama produknya 75 ml, jadi pastikan variannya sebelum membayar.\n\nWhitelab pH-Balanced: kemasannya mencantumkan pH 5,5 dan ditujukan untuk kulit sensitif. BPOM mencatat ukuran 30, 60, dan 100 gram, jadi cek ukuran yang kamu beli.\n\nScarlett Brightening: kami belum menemukan daftar bahan lengkap atau data BPOM-nya lewat pencarian nama. Cocokkan nomor BPOM di botol.\n\nSomethinc Low pH: daftar bahan dari tahun 2021 memuat minyak tea tree dan peppermint, yang bisa terasa perih di kulit sensitif.\n\nAvoskin Natural Sublime: tokonya menulis lembut dan low pH, tanpa angka pH.',
+        products: [],
+      },
+      {
+        heading: 'Pilih menurut kebutuhan',
+        text: 'Kulit berminyak: pertimbangkan yang memuat salicylic acid, dan perhatikan apakah kulit jadi kering. Kulit sensitif atau kering: pilih yang mencantumkan pH dan tidak memuat asam eksfoliasi. Belum yakin cocok: beli ukuran kecil dulu, walau harga per ml-nya lebih tinggi.\n\nSetelah cuci muka, kulit mestinya terasa bersih, bukan tertarik. Kalau terasa tertarik, ganti dengan yang lebih lembut dan lanjutkan dengan pelembap.',
+        products: pickLocalCleansers(catalog),
       },
     ],
   },

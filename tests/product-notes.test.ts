@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { pickLocalSunscreens } from '../lib/guides'
+import { compareRows, pickLocalCleansers, pickLocalSunscreens, pickNiacinamideSerums } from '../lib/guides'
 import { PRODUCT_FACTS } from '../lib/productFacts'
 import { getProductNotes } from '../lib/productNotes'
 import type { CategorySlug, ProductCardProps } from '../types'
@@ -105,3 +105,22 @@ console.log('product notes tests passed')
   assert.deepEqual(peers.map((x) => x.title[0]), ['C', 'B'])
   assert.match(peers[0].pricePerUnit, /2\.000 per ml/)
 }
+
+// Comparison guides: percentage in the name, no bundles, cheapest per ml first, unclear size last.
+const serums = pickNiacinamideSerums([
+  p('A Niacinamide 12% + Centella', 'serum', 10_000),
+  p('B 5% Niacinamide Serum 20ml', 'serum', 40_000),
+  p('C Serum Niacinamide 10% 50ml', 'serum', 50_000),
+  p('D Niacinamide Serum 20ml', 'serum', 1_000),
+  p('E Niacinamide 10% 20ml 3pcs', 'serum', 1_000),
+])
+assert.deepEqual(compareRows(serums, () => '').map((r) => r.title[0]), ['C', 'B', 'A'])
+assert.deepEqual(
+  pickLocalCleansers([
+    p('Emina Face Wash 100ml 3pcs', 'cleanser', 1),
+    p('Dear Me Beauty Gel Cleanser atau Sun Gel', 'cleanser', 2),
+    p('Senka Perfect Whip 100g', 'cleanser', 3),
+    p('Wardah Cleanser 100ml', 'cleanser', 4),
+  ]).map((x) => x.priceMin),
+  [4],
+)

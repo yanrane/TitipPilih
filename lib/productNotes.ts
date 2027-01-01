@@ -49,7 +49,7 @@ export interface ProductNotes {
   nameNote?: string
 }
 
-const BUNDLE = /paket|bundle|\d\s?pcs|\d\s?in\s?1/i
+export const BUNDLE = /paket|bundle|\d\s?pcs|\d\s?in\s?1/i
 
 const NAME_NOTES: Partial<Record<string, string>> = {
   'joylab-eye-on-diet-caffeine-eye-cream':
@@ -204,7 +204,7 @@ export function getCategoryNoun(category: CategorySlug): string {
 }
 
 /** Undefined for bundles and for titles without exactly one size. */
-function packOf({ title, priceMin }: Pick<NoteProduct, 'title' | 'priceMin'>) {
+export function packOf({ title, priceMin }: Pick<NoteProduct, 'title' | 'priceMin'>) {
   const sizes = [...title.matchAll(/(\d+)\s?(ml|g)\b/gi)]
   if (sizes.length !== 1 || BUNDLE.test(title)) return undefined
   const unit = sizes[0][2].toLowerCase()
