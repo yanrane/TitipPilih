@@ -57,7 +57,10 @@ export const metadata: Metadata = {
     canonical: 'https://titippilih.id',
   },
   verification: {
-    google: 'wBmTfRUwEZ8nlvscIFXyLV9DlrDMCkTGoRcUj4jeb5I',
+    google: [
+      'wBmTfRUwEZ8nlvscIFXyLV9DlrDMCkTGoRcUj4jeb5I',
+      '6WqVWJR3OAi1aWmqIdQqacpOTi8QrLfMrHcS0U6rBms',
+    ],
   },
   openGraph: {
     siteName: 'TitipPilih',
