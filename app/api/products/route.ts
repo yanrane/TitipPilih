@@ -5,6 +5,7 @@ import type { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { isBearerTokenAuthorized } from '@/lib/productApiAuth'
 import { createProductSchema, updateProductSchema } from '@/lib/productSchema'
+import { applyProductFixes } from '@/lib/productFixes'
 import { toPublicProduct } from '@/lib/publicProduct'
 
 // ─── helpers ────────────────────────────────────────────────────────────────
@@ -263,6 +264,19 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const limit = Math.min(Math.max(1, parseInt(rawLimit ?? '20', 10) || 20), isAuthorized(req) ? 500 : 100)
 
   try {
+    if (!isAuthorized(req)) {
+      const rows = await prisma.product.findMany({
+        orderBy: { createdAt: 'desc' },
+        include: { category: { select: { slug: true, label: true } } },
+      })
+      const labels = new Map(rows.map((row) => [row.categorySlug, row.category]))
+      const products = applyProductFixes(rows)
+        .filter((p) => (!category || p.categorySlug === category) && (trending !== 'true' || p.trending))
+        .slice(0, limit)
+        .map((p) => toPublicProduct({ ...p, category: labels.get(p.categorySlug) ?? null }))
+      return NextResponse.json({ ok: true, products })
+    }
+
     const products = await prisma.product.findMany({
       where: {
         ...(category ? { categorySlug: category } : {}),
@@ -273,7 +287,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       include: { category: { select: { slug: true, label: true } } },
     })
 
-    return NextResponse.json({ ok: true, products: isAuthorized(req) ? products : products.map(toPublicProduct) })
+    return NextResponse.json({ ok: true, products })
   } catch (err) {
     console.error('[GET /api/products]', err)
     return NextResponse.json({ ok: false, message: 'Internal server error' }, { status: 500 })

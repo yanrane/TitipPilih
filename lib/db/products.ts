@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { pickDiverseTrio } from '@/lib/highlights'
 import { prisma } from '@/lib/prisma'
+import { applyProductFixes } from '@/lib/productFixes'
 import type { ProductCardProps, CategorySlug } from '@/types'
 import type { QuickPickProduct } from '@/lib/quickPicks'
 
@@ -17,13 +18,12 @@ const TRENDING_FALLBACK: ProductCardProps[] = [
     affiliateUrl: 'https://shopee.co.id/Azarine-Hydrasoothe-Sunscreen-Gel-SPF45-PA-50ml-i.138273726.3290987654',
   },
   {
-    image: 'https://images.unsplash.com/photo-1638609927040-8a7e97cd9d6a?w=600&h=600&fit=crop&auto=format',
-    title: 'Skintific 5% Niacinamide Barrier Cream',
+    image: 'https://images.unsplash.com/photo-1629380108660-bd39c778a721?w=600&h=600&fit=crop&auto=format',
+    title: 'Bio Beauty Lab Capsibright Elixir Radiance Moisturizer 30g',
     category: 'moisturizer',
-    priceMin: 119_000,
-    priceMax: 149_000,
-    slug: 'skintific-barrier-cream',
-    affiliateUrl: 'https://shopee.co.id/Skintific-5-Niacinamide-Barrier-Moisture-Gel-Cream-30g-i.201869466.7654321098',
+    priceMin: 143_600,
+    slug: 'bio-beauty-lab-collagen',
+    affiliateUrl: 'https://shopee.co.id/Bio-Beauty-Lab-Collagen-Series-Moisturizer-30g-i.28193746.7890123456',
   },
   {
     image: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=600&h=600&fit=crop&auto=format',
@@ -57,29 +57,27 @@ const CATEGORY_FALLBACK: Record<CategorySlug, ProductCardProps[]> = {
     { image: 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=600&h=600&fit=crop&auto=format', title: 'Serum Anti-Aging Botox Effect Pengencang Wajah Instan', category: 'serum', priceMin: 30_000, priceMax: 37_200, slug: 'serum-anti-aging-botox-effect', affiliateUrl: 'https://shopee.co.id/-Pengurangan-Kerutan-Instan-Serum-Botox-Perawatan-Wajah-AntiPenuaan-untuk-Garis-Dahi-Lipatan-Nasolabial-Kerutan-Esensi-Pengencang-yang-Cepat-Meresap-Serum-Botox-AntiKerutan-Pengencang-Wajah-Penyerapan-Cepat-Perawatan-Kerutan-i.1457617205.42577749596' },
   ],
   moisturizer: [
-    { image: 'https://images.unsplash.com/photo-1638609927040-8a7e97cd9d6a?w=600&h=600&fit=crop&auto=format', title: 'Skintific 5% Niacinamide Barrier Moisture Gel Cream', category: 'moisturizer', priceMin: 119_000, priceMax: 149_000, slug: 'skintific-barrier-cream', affiliateUrl: 'https://shopee.co.id/Skintific-5-Niacinamide-Barrier-Moisture-Gel-Cream-30g-i.201869466.7654321098' },
     { image: 'https://images.unsplash.com/photo-1629732047847-50219e9c5aef?w=600&h=600&fit=crop&auto=format', title: 'Emina Bright Stuff Moisturizing Cream 20ml', category: 'moisturizer', priceMin: 25_000, priceMax: 35_000, slug: 'emina-bright-stuff-cream', affiliateUrl: 'https://shopee.co.id/Emina-Bright-Stuff-Moisturizing-Cream-20ml-i.14728364.5678901234' },
     { image: 'https://images.unsplash.com/photo-1519415943484-9fa1873496d4?w=600&h=600&fit=crop&auto=format', title: 'Wardah Aloe Vera Gel 100ml', category: 'moisturizer', priceMin: 29_000, priceMax: 45_000, slug: 'wardah-aloe-vera-gel', affiliateUrl: 'https://shopee.co.id/Wardah-Aloe-Vera-Gel-100ml-i.4829173.6789012345' },
-    { image: 'https://images.unsplash.com/photo-1629380108660-bd39c778a721?w=600&h=600&fit=crop&auto=format', title: 'Bio Beauty Lab Collagen Moisturizer 30g', category: 'moisturizer', priceMin: 89_000, priceMax: 115_000, slug: 'bio-beauty-lab-collagen', affiliateUrl: 'https://shopee.co.id/Bio-Beauty-Lab-Collagen-Series-Moisturizer-30g-i.28193746.7890123456' },
+    { image: 'https://images.unsplash.com/photo-1629380108660-bd39c778a721?w=600&h=600&fit=crop&auto=format', title: 'Bio Beauty Lab Capsibright Elixir Radiance Moisturizer 30g', category: 'moisturizer', priceMin: 143_600, slug: 'bio-beauty-lab-collagen', affiliateUrl: 'https://shopee.co.id/Bio-Beauty-Lab-Collagen-Series-Moisturizer-30g-i.28193746.7890123456' },
   ],
   sunscreen: [
     { image: 'https://images.unsplash.com/photo-1598662972299-5408ddb8a3dc?w=600&h=600&fit=crop&auto=format', title: 'Azarine Hydrasoothe Sunscreen Gel SPF45 PA++++', category: 'sunscreen', priceMin: 49_000, priceMax: 69_000, slug: 'azarine-hydrasoothe-spf45', affiliateUrl: 'https://shopee.co.id/Azarine-Hydrasoothe-Sunscreen-Gel-SPF45-PA-50ml-i.138273726.3290987654' },
-    { image: 'https://images.unsplash.com/photo-1598662957563-ee4965d4d72c?w=600&h=600&fit=crop&auto=format', title: 'Skintific Aqua Light Mineral Sunscreen SPF50+ PA++++', category: 'sunscreen', priceMin: 89_000, priceMax: 119_000, slug: 'skintific-mineral-spf50', affiliateUrl: 'https://shopee.co.id/Skintific-Aqua-Light-Mineral-Sunscreen-SPF50-30g-i.201869466.8901234567' },
+    { image: 'https://images.unsplash.com/photo-1598662957563-ee4965d4d72c?w=600&h=600&fit=crop&auto=format', title: 'Skintific Aqua Light Daily Sunscreen SPF35 PA+++ 50g', category: 'sunscreen', priceMin: 106_200, slug: 'skintific-mineral-spf50', affiliateUrl: 'https://shopee.co.id/Skintific-Aqua-Light-Mineral-Sunscreen-SPF50-30g-i.201869466.8901234567' },
     { image: 'https://images.unsplash.com/photo-1662729182165-3612bfed89f4?w=600&h=600&fit=crop&auto=format', title: 'Wardah UV Shield Sunscreen SPF30 PA+++', category: 'sunscreen', priceMin: 35_000, priceMax: 55_000, slug: 'wardah-uv-shield-spf30', affiliateUrl: 'https://shopee.co.id/Wardah-UV-Shield-Essential-Sunscreen-SPF30-PA-40ml-i.4829173.9012345678' },
   ],
   cleanser: [
+    { image: 'https://images.unsplash.com/photo-1770717984664-1c266191d8e4?w=600&h=600&fit=crop&auto=format', title: 'Dear Me Beauty Skin Barrier Face Gel Cleanser atau Sun Gel', category: 'cleanser', priceMin: 52_691, priceMax: 79_580, slug: 'dear-me-barrier-toner', affiliateUrl: 'https://shopee.co.id/Dear-Me-Beauty-Barrier-Booster-Toner-100ml-i.63829174.5678943210' },
     { image: 'https://images.unsplash.com/photo-1739285094922-e3c6cf72d470?w=600&h=600&fit=crop&auto=format', title: 'Cetaphil Gentle Skin Cleanser 250ml', category: 'cleanser', priceMin: 89_000, priceMax: 119_000, slug: 'cetaphil-gentle-cleanser', affiliateUrl: 'https://shopee.co.id/Cetaphil-Gentle-Skin-Cleanser-250ml-i.43291847.0123456789' },
     { image: 'https://images.unsplash.com/photo-1556228994-efb7c88fa0f9?w=600&h=600&fit=crop&auto=format', title: 'Hada Labo Gokujyun Hyaluronic Acid Face Wash', category: 'cleanser', priceMin: 79_000, priceMax: 109_000, slug: 'hada-labo-hydrating-cleanser', affiliateUrl: 'https://shopee.co.id/Hada-Labo-Gokujyun-Hyaluronic-Acid-Face-Wash-100g-i.19283746.1234509876' },
     { image: 'https://images.unsplash.com/photo-1556227702-b89ac3b94ff9?w=600&h=600&fit=crop&auto=format', title: 'Emina Bright Stuff Face Wash 100ml', category: 'cleanser', priceMin: 22_000, priceMax: 32_000, slug: 'emina-bright-stuff-facewash', affiliateUrl: 'https://shopee.co.id/Emina-Bright-Stuff-Face-Wash-100ml-i.14728364.2345610987' },
   ],
   toner: [
     { image: 'https://images.unsplash.com/photo-1770717984643-2a1545902579?w=600&h=600&fit=crop&auto=format', title: 'Somethinc AHA BHA PHA Toner 2% 100ml', category: 'toner', priceMin: 115_000, priceMax: 145_000, slug: 'somethinc-aha-bha-toner', affiliateUrl: 'https://shopee.co.id/Somethinc-AHA-BHA-PHA-Toner-2-100ml-i.138273726.3456721098' },
-    { image: 'https://images.unsplash.com/photo-1770717984650-21665d4362b9?w=600&h=600&fit=crop&auto=format', title: 'Skintific Mugwort Pore Toner 100ml', category: 'toner', priceMin: 89_000, priceMax: 119_000, slug: 'skintific-mugwort-toner', affiliateUrl: 'https://shopee.co.id/Skintific-Mugwort-Pore-Toner-100ml-i.201869466.4567832109' },
-    { image: 'https://images.unsplash.com/photo-1770717984664-1c266191d8e4?w=600&h=600&fit=crop&auto=format', title: 'Dear Me Beauty Barrier Booster Toner 100ml', category: 'toner', priceMin: 99_000, priceMax: 129_000, slug: 'dear-me-barrier-toner', affiliateUrl: 'https://shopee.co.id/Dear-Me-Beauty-Barrier-Booster-Toner-100ml-i.63829174.5678943210' },
+    { image: 'https://images.unsplash.com/photo-1770717984650-21665d4362b9?w=600&h=600&fit=crop&auto=format', title: 'Skintific Essence Toner Series (Pilih Varian)', category: 'toner', priceMin: 72_680, slug: 'skintific-mugwort-toner', affiliateUrl: 'https://shopee.co.id/Skintific-Mugwort-Pore-Toner-100ml-i.201869466.4567832109' },
   ],
   eyecare: [
-    { image: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=600&h=600&fit=crop&auto=format', title: 'Skintific Vitamin C Brightening Eye Cream 20g', category: 'eyecare', priceMin: 109_000, priceMax: 139_000, slug: 'skintific-vit-c-eye-cream', affiliateUrl: 'https://shopee.co.id/Skintific-Vitamin-C-Eye-Cream-20g-i.201869466.6789054321' },
-    { image: 'https://images.unsplash.com/photo-1629380108574-40c083555579?w=600&h=600&fit=crop&auto=format', title: 'Garnier Bright Complete Vitamin C Eye Cream', category: 'eyecare', priceMin: 65_000, priceMax: 89_000, slug: 'garnier-bright-eye-cream', affiliateUrl: 'https://shopee.co.id/Garnier-Bright-Complete-Vitamin-C-Eye-Cream-15ml-i.7291847.7890165432' },
+    { image: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=600&h=600&fit=crop&auto=format', title: 'Skintific 360 Crystal Massager Lifting Eye Cream 20ml', category: 'eyecare', priceMin: 151_800, slug: 'skintific-vit-c-eye-cream', affiliateUrl: 'https://shopee.co.id/Skintific-Vitamin-C-Eye-Cream-20g-i.201869466.6789054321' },
   ],
   bodycare: [
     { image: 'https://images.unsplash.com/photo-1709551265087-b51442b4fc66?w=600&h=600&fit=crop&auto=format', title: 'Scarlett Whitening Shower Scrub 300ml', category: 'bodycare', priceMin: 55_000, priceMax: 79_000, slug: 'scarlett-shower-scrub', affiliateUrl: 'https://shopee.co.id/Scarlett-Whitening-Shower-Scrub-300ml-i.77382617.8901276543' },
@@ -110,37 +108,38 @@ function mapProduct(p: {
 
 // ── Queries ────────────────────────────────────────────────────────────────
 
+/**
+ * Every product a visitor may see, newest first, with the corrections applied. One query
+ * per request. Filter and sort this instead of the table: a correction can change the
+ * category and the price. Throws when the DB is unreachable.
+ */
+export const getCatalogRows = cache(async () =>
+  applyProductFixes(await prisma.product.findMany({ orderBy: { createdAt: 'desc' } })),
+)
+
 export async function getTrendingProducts(): Promise<ProductCardProps[]> {
   try {
-    const products = await prisma.product.findMany({
-      where: { trending: true },
-      orderBy: { createdAt: 'desc' },
-      take: 20,
-    })
+    const products = (await getCatalogRows()).filter((p) => p.trending).slice(0, 20)
     return products.length > 0 ? pickDiverseTrio(products.map(mapProduct)) : TRENDING_FALLBACK
   } catch {
     return TRENDING_FALLBACK
   }
 }
 
-/** Whole catalog, one query per request. Throws when the DB is unreachable. */
-export const getAllProducts = cache(async (): Promise<ProductCardProps[]> => {
-  const products = await prisma.product.findMany({ orderBy: { createdAt: 'desc' } })
-  return products.map(mapProduct)
-})
+/** Whole catalog. Throws when the DB is unreachable. */
+export async function getAllProducts(): Promise<ProductCardProps[]> {
+  return (await getCatalogRows()).map(mapProduct)
+}
 
 export async function getProductsByCategory(
   slug: string,
 ): Promise<ProductCardProps[]> {
+  const fallback = CATEGORY_FALLBACK[slug as CategorySlug] ?? []
   try {
-    const products = await prisma.product.findMany({
-      where: { categorySlug: slug },
-      orderBy: { createdAt: 'desc' },
-    })
-    const fallback = CATEGORY_FALLBACK[slug as CategorySlug] ?? []
+    const products = (await getCatalogRows()).filter((p) => p.categorySlug === slug)
     return products.length > 0 ? products.map(mapProduct) : fallback
   } catch {
-    return CATEGORY_FALLBACK[slug as CategorySlug] ?? []
+    return fallback
   }
 }
 
@@ -171,19 +170,9 @@ const QUICK_PICK_FALLBACK: QuickPickProduct[] = (() => {
 
 export async function getQuickPickProducts(): Promise<QuickPickProduct[]> {
   try {
-    const products = await prisma.product.findMany({
-      orderBy: { priceMin: 'asc' },
-      take: 200,
-      select: {
-        slug: true,
-        title: true,
-        image: true,
-        categorySlug: true,
-        priceMin: true,
-        priceMax: true,
-        trending: true,
-      },
-    })
+    const products = [...(await getCatalogRows())]
+      .sort((a, b) => a.priceMin - b.priceMin)
+      .slice(0, 200)
     if (products.length > 0) {
       return products.map((p) => ({
         slug: p.slug,

@@ -58,15 +58,14 @@ for (const [slug, title, category] of [
   assert.equal(ingredients.length, 1)
   assert.match(PRODUCT_FACTS[slug]!.ingredients!.list, INCI[ingredients[0].name])
 }
-const garnier = named('garnier-sakura-glow-hyaluron-face-wash', 'Garnier Sakura Glow Hyaluron Face Wash', 'cleanser')
 const joylab = named('joylab-eye-on-diet-caffeine-eye-cream', 'Joylab Eye on Diet Caffeine Eye Cream', 'eyecare')
-// The photo shows another Garnier product, so its facts must stay out.
+// The link and photo are the Ceramide variant, so the Hyaluron facts must stay out.
 assert.equal(PRODUCT_FACTS['garnier-sakura-glow-hyaluron-face-wash'], undefined)
-for (const { ingredients, pros, cons } of [garnier, joylab]) {
-  assert.equal(ingredients.length, 0)
-  assert.doesNotMatch(pros.join(' '), /hyaluron|kafein/i)
-  assert.match(cons[0], /^Nama di katalog kami memuat/)
-}
+assert.equal(joylab.ingredients.length, 0)
+assert.doesNotMatch(joylab.pros.join(' '), /kafein/i)
+assert.match(joylab.cons[0], /^Nama di katalog kami memuat/)
+// "Collagen Booster" names a claim, not an ingredient.
+assert.deepEqual(named('x', 'X Collagen Booster Peptide Serum', 'serum').ingredients.map((i) => i.name), ['Peptide'])
 // "Cetearyl Alcohol" is not drying alcohol; plain "Alcohol" and "Ethanol" are.
 const irritants = (slug: string) => named(slug, 'X', 'toner').cons.find((c) => c.includes('mencantumkan'))
 assert.match(irritants('erha-acneact-witch-hazel-toner') ?? '', /pewangi dan alkohol/)

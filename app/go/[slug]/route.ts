@@ -1,6 +1,7 @@
 import { after, NextRequest, NextResponse } from 'next/server'
 import { getGuide } from '@/lib/guides'
 import { prisma } from '@/lib/prisma'
+import { HIDDEN_SLUGS, isHidden } from '@/lib/productFixes'
 import { resolveAffiliateUrl } from '@/lib/specificAffiliateLinks'
 import { appendAffiliateTrackingParams, cleanParam, getClientIp, hashIp } from '@/lib/tracking'
 import { analyzeClickRequest } from '@/lib/botDetection'
@@ -30,7 +31,9 @@ export async function GET(request: NextRequest, segmentData: { params: Params })
 
   // Prefer specific product affiliate links. Older DB rows may contain search-result
   // affiliate URLs, which can confuse buyers and break commission attribution.
-  const affiliateUrl = resolveAffiliateUrl(slug, product)
+  // Hidden products have a dead or wrong link, so nobody is sent there.
+  const hidden = product ? isHidden(product) : HIDDEN_SLUGS.has(slug)
+  const affiliateUrl = hidden ? undefined : resolveAffiliateUrl(slug, product)
 
   // Guides have no product of their own: old shared links open the guide itself.
   if (!affiliateUrl) {

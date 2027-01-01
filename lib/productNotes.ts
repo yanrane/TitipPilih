@@ -11,6 +11,8 @@ interface NoteProduct {
   title: string
   category: CategorySlug
   priceMin: number
+  /** Extra point to watch, from productFixes.ts. */
+  note?: string
 }
 
 export interface Ingredient {
@@ -40,8 +42,6 @@ export interface ProductNotes {
 const NAME_NOTES: Partial<Record<string, string>> = {
   'joylab-eye-on-diet-caffeine-eye-cream':
     'Nama di katalog kami memuat "Caffeine", tetapi kafein tidak ada di daftar bahan yang kami temukan di INKEEDecoder. Cek daftar bahan di kemasan',
-  'garnier-sakura-glow-hyaluron-face-wash':
-    'Nama di katalog kami memuat "Hyaluron", tetapi kemasan di foto bertuliskan "Ceramide Super Whip". Pastikan variannya di halaman Shopee sebelum membeli',
 }
 
 const INGREDIENTS: ({ pattern: RegExp } & Ingredient)[] = [
@@ -123,7 +123,7 @@ const INGREDIENTS: ({ pattern: RegExp } & Ingredient)[] = [
     what: 'ekstrak lidah buaya yang umum dipakai untuk melembapkan dan memberi rasa sejuk.',
   },
   {
-    pattern: /collagen/i,
+    pattern: /collagen(?! booster)/i,
     name: 'Kolagen',
     what: 'protein yang bila dioleskan berfungsi sebagai pelembap di permukaan kulit.',
     caution: 'Kolagen yang dioleskan tidak menambah kolagen di dalam kulit.',
@@ -206,7 +206,7 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
     single && `${formatRupiah(Math.round(priceMin / Number(single[1])))} per ${single[2].toLowerCase()}`
 
   const pros: string[] = []
-  const cons: string[] = nameNote ? [nameNote] : []
+  const cons = [nameNote, product.note].filter((text) => text !== undefined)
 
   const spf = title.match(/SPF\s?(\d+)/i)
   const pa = title.match(/PA(\++)/)
@@ -253,6 +253,7 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
   if (ingredients.length === 0 && !spf && !nameNote && !facts) {
     cons.push('Nama produk tidak menyebut bahan aktif. Baca daftar bahan di halaman penjual')
   }
+  if (cons.length === 0) cons.push('Harga dan isi paket bisa berubah. Cek lagi di halaman Shopee sebelum membeli')
   if (pros.length === 0) pros.push('Daftar bahan dan ulasan pembeli bisa kamu cek dulu di halaman produk Shopee')
 
   return {

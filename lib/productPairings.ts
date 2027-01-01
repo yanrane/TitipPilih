@@ -40,19 +40,6 @@ const PAIRINGS: Record<string, ProductPairingConfig> = {
     honestCon:
       'Niacinamide 10% tergolong konsentrasi tinggi. Kulit sensitif atau pemula bisa merasa perih atau kemerahan, jadi lakukan patch test dan mulai 2–3 kali seminggu.',
   },
-  'skintific-barrier-cream': {
-    pairs: [
-      {
-        slug: 'cetaphil-gentle-cleanser',
-        reason: 'Pembersih lembut sebelum pelembap, supaya kulit tidak terasa kering.',
-      },
-      {
-        slug: 'azarine-hydrasoothe-spf45',
-        reason: 'Sunscreen gel ringan di atas pelembap untuk pagi dan siang hari.',
-      },
-    ],
-    compareWith: 'skintific-5x-ceramide-barrier-moisturizer-gel',
-  },
 }
 
 export function getProductPairing(slug: string): ProductPairingConfig | undefined {

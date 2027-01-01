@@ -1,6 +1,5 @@
 import { cache } from 'react'
-import { prisma } from '@/lib/prisma'
-import { getAllProducts } from '@/lib/db/products'
+import { getCatalogRows } from '@/lib/db/products'
 import { getProductNotes, type ProductNotes } from '@/lib/productNotes'
 import type { CategorySlug, ProductCardProps } from '@/types'
 
@@ -19,7 +18,7 @@ export interface ReviewData extends ProductNotes {
 }
 
 export function toReview(
-  product: ProductCardProps & { updatedAt: Date },
+  product: ProductCardProps & { updatedAt: Date; note?: string },
   catalog: ProductCardProps[],
 ): ReviewData {
   return {
@@ -35,33 +34,25 @@ export function toReview(
   }
 }
 
+const asCatalog = (rows: Awaited<ReturnType<typeof getCatalogRows>>) =>
+  rows.map((row) => ({
+    ...row,
+    category: row.categorySlug as CategorySlug,
+    priceMax: row.priceMax ?? undefined,
+  }))
+
 /**
- * Null only when the product does not exist. A DB outage throws instead, so ISR keeps
- * serving the last good page rather than caching a 404.
+ * Null when the product does not exist or is hidden. A DB outage throws instead, so ISR
+ * keeps serving the last good page rather than caching a 404.
  */
 export const findReviewBySlug = cache(async (slug: string): Promise<ReviewData | null> => {
-  const [product, catalog] = await Promise.all([
-    prisma.product.findUnique({ where: { slug } }),
-    getAllProducts(),
-  ])
-  if (!product) return null
-  return toReview(
-    {
-      ...product,
-      category: product.categorySlug as CategorySlug,
-      priceMax: product.priceMax ?? undefined,
-    },
-    catalog,
-  )
+  const catalog = asCatalog(await getCatalogRows())
+  const product = catalog.find((p) => p.slug === slug)
+  return product ? toReview(product, catalog) : null
 })
 
 /** Whole catalog as reviews, used by the /bandingkan comparison page. */
 export async function getAllReviews(): Promise<ReviewData[]> {
-  const products = await prisma.product.findMany({ orderBy: { title: 'asc' } })
-  const catalog = products.map((product) => ({
-    ...product,
-    category: product.categorySlug as CategorySlug,
-    priceMax: product.priceMax ?? undefined,
-  }))
+  const catalog = asCatalog(await getCatalogRows()).sort((a, b) => a.title.localeCompare(b.title))
   return catalog.map((product) => toReview(product, catalog))
 }

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
+import { getAllProducts } from '@/lib/db/products'
 import { GUIDES } from '@/lib/guides'
-import { prisma } from '@/lib/prisma'
 
 // Read per request so new products appear at once. A DB outage gives a 500, which crawlers
 // retry, instead of a cached sitemap with the products missing.
@@ -19,10 +19,7 @@ const categorySlugList = [
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await prisma.product.findMany({
-    select: { slug: true },
-    orderBy: { slug: 'asc' },
-  })
+  const products = (await getAllProducts()).sort((a, b) => a.slug.localeCompare(b.slug))
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
