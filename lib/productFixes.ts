@@ -69,12 +69,6 @@ export const PRODUCT_FIXES: Record<string, ProductFix> = {
     title: 'Wardah Derma Sensitive Skin Rescue Moisturizer 50g',
     priceMin: 132_133,
   },
-  'benton-air-fit-uv-defense-sun-cream-spf50': {
-    was: 'Benton Air Fit UV Defense Sun Cream SPF50',
-    title: 'Benton Skin Fit Mineral Sun Cream SPF50+ PA++++',
-    priceMin: 170_000,
-    note: 'Stok di toko yang kami tautkan habis saat kami cek pada 1 Januari 2027',
-  },
   'azarine-hydrasoothe-gentle-facial-wash': {
     was: 'Azarine Hydrasoothe Gentle Facial Wash',
     title: 'Azarine Acne Gentle Cleansing Foam 75ml',
@@ -561,6 +555,7 @@ export const HIDDEN_SLUGS = new Set([
   'hada-labo-gokujyun-ultimate-moisturizing-eye-cream', // sold out
   'somethinc-game-changer-tripeptide-eye-concentrate-gel', // sold out
   'skintific-360-crystal-massager-lifting-eye-cream', // repeats skintific-vit-c-eye-cream, which is cheaper
+  'benton-air-fit-uv-defense-sun-cream-spf50', // link sells Skin Fit Mineral Sun Cream, sold out
 ])
 
 interface ProductRow {

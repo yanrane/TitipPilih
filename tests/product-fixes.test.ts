@@ -15,8 +15,8 @@ const row = (slug: string, title: string) => ({
   updatedAt: new Date('2026-05-15'),
 })
 
-assert.equal(Object.keys(PRODUCT_FIXES).length, 82)
-assert.equal(HIDDEN_SLUGS.size, 45)
+assert.equal(Object.keys(PRODUCT_FIXES).length, 81)
+assert.equal(HIDDEN_SLUGS.size, 46)
 // Every entry points at a known product, and nothing is both corrected and hidden.
 for (const slug of [...Object.keys(PRODUCT_FIXES), ...HIDDEN_SLUGS]) assert.ok(specificAffiliateLinks[slug], slug)
 for (const slug of HIDDEN_SLUGS) assert.equal(PRODUCT_FIXES[slug], undefined)
