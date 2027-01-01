@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { isAllowedImageHost } from '../lib/imageHosts'
 import { createProductSchema } from '../lib/productSchema'
 
 const AFFILIATE_ID = '11350100934'
@@ -70,9 +71,13 @@ export function prepare(item: unknown, existing: Existing[]): { body: object; ti
 }
 
 /** A well-formed image address can still be dead, which would publish a product without a photo. */
-export async function imageError(url: string, get: typeof fetch = fetch): Promise<string | null> {
+export async function imageError(image: string, base: string, get: typeof fetch = fetch): Promise<string | null> {
   try {
-    const response = await get(url, { signal: AbortSignal.timeout(20_000) })
+    // Check the address as fetch resolves it, and never follow it elsewhere.
+    const url = new URL(image, base)
+    const trusted = url.origin === new URL(base).origin || (url.protocol === 'https:' && isAllowedImageHost(url.hostname))
+    if (!trusted) return 'gambar dari situs yang tidak diizinkan'
+    const response = await get(url, { redirect: 'error', signal: AbortSignal.timeout(20_000) })
     await response.body?.cancel()
     const type = response.headers.get('content-type') ?? ''
     return response.ok && type.startsWith('image/') ? null : `gambar tidak bisa dibuka (${response.status} ${type})`
@@ -106,7 +111,7 @@ async function main() {
   for (const [index, item] of items.entries()) {
     const label = `${index + 1}. ${(item as { nama?: string } | null)?.nama ?? '(tanpa nama)'}`
     const result = prepare(item, existing)
-    const badImage = 'errors' in result ? null : await imageError(new URL(result.image, base).href)
+    const badImage = 'errors' in result ? null : await imageError(result.image, base)
     if ('errors' in result || badImage) {
       held++
       console.log(`DITAHAN ${label}: ${'errors' in result ? result.errors.join('; ') : badImage}`)

@@ -28,7 +28,7 @@ const image = z
   .string()
   .trim()
   .refine((value) => {
-    if (value === '' || /^\/(?!\/)/.test(value)) return true
+    if (value === '' || /^\/(?!\/)[^\\\x00-\x1f]*$/.test(value)) return true
     const url = parseHttps(value)
     return url !== null && isAllowedImageHost(url.hostname)
   }, 'Harus path lokal (/product-images/...) atau URL https dari host di lib/imageHosts.ts')

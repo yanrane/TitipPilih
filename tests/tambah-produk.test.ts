@@ -46,10 +46,15 @@ assert.equal(sent.searchParams.get('sub_id'), 'web__kartu__produk-baru')
 
 async function images() {
   const reply = (status: number, type: string) => (async () => new Response('x', { status, headers: { 'content-type': type } })) as typeof fetch
-  assert.equal(await imageError('https://x', reply(200, 'image/webp')), null)
-  assert.match((await imageError('https://x', reply(404, 'application/json')))!, /404/)
-  assert.match((await imageError('https://x', reply(200, 'text/html')))!, /tidak bisa dibuka/)
-  assert.match((await imageError('https://x', (async () => { throw new Error('mati') }) as typeof fetch))!, /tidak bisa dibuka/)
+  assert.equal(await imageError('/x.png', 'https://titippilih.id', reply(200, 'image/webp')), null)
+  assert.match((await imageError('/x.png', 'https://titippilih.id', reply(404, 'application/json')))!, /404/)
+  assert.match((await imageError('/x.png', 'https://titippilih.id', reply(200, 'text/html')))!, /tidak bisa dibuka/)
+  assert.match((await imageError('/x.png', 'https://titippilih.id', (async () => { throw new Error('mati') }) as typeof fetch))!, /tidak bisa dibuka/)
+  const never = (async () => { throw new Error('tidak boleh diambil') }) as typeof fetch
+  for (const image of ['/\\evil.com/x.png', '//evil.com/x.png', 'https://evil.com/x.png', 'http://127.0.0.1/x.png']) {
+    assert.match((await imageError(image, 'https://titippilih.id', never))!, /tidak diizinkan/, image)
+  }
+  assert.match(errors({ gambar: '/\\evil.com/x.png' }), /img/)
   console.log('tambah-produk ok')
 }
 images().catch((error) => { console.error(error); process.exit(1) })
