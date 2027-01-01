@@ -226,9 +226,45 @@ export const PRODUCT_FIXES: Record<string, ProductFix> = {
     priceMin: 99_750,
     note: 'Isinya 3 botol dari varian yang sama, bukan campuran. Cek bahan aktif varian yang kamu pilih',
   },
+  'skintific-niacinamide-10-serum': {
+    was: 'Skintific Niacinamide 10% Brightening Face Serum',
+    title: 'Skintific Niacinamide 10% Brightening Face Serum 50ml',
+    priceMin: 267_000,
+    note: PROMO,
+  },
+  'somethinc-niacinamide-serum': {
+    was: 'Somethinc Niacinamide + Moisture Beet Serum 20ml',
+    title: 'Somethinc 5% Niacinamide + Moisture Sabi Beet Serum 20ml',
+    priceMin: 115_500,
+    note: 'Stok di toko yang kami tautkan tinggal 2 saat kami cek pada 1 Januari 2027',
+  },
+  'azarine-hydrasoothe-spf45': {
+    was: 'Azarine Hydrasoothe Sunscreen Gel SPF45 PA++++ 50ml',
+    title: 'Azarine Hydrasoothe Sunscreen Gel SPF45 PA++++ 50ml',
+    priceMin: 45_000,
+    note: PROMO,
+  },
+  'whitelab-niacinamide-10-serum': {
+    was: 'Whitelab Niacinamide 10% Serum',
+    title: 'Whitelab Niacinamide 10% Serum N10-Dose+ 2.0',
+    priceMin: 79_000,
+    note: `${PROMO}. Toko juga menjual varian Hyperbright, jadi cek varian yang kamu pilih`,
+  },
+  'skintific-5x-ceramide-barrier-moisturizer-gel': {
+    was: 'SKINTIFIC 5X Ceramide Barrier Moisturizer Gel',
+    title: 'SKINTIFIC 5X Ceramide Barrier Moisturizer Gel 30g',
+    priceMin: 124_200,
+    note: PROMO,
+  },
+  'hada-labo-gokujyun-ultimate-moisturizing-lotion': {
+    was: 'Hada Labo Gokujyun Ultimate Moisturizing Lotion',
+    title: 'Hada Labo Gokujyun Ultimate Moisturizing Lotion 100ml',
+    priceMin: 46_530,
+  },
 }
 
-/** Products that cannot be bought at their link, or whose link sells something else. Saving a new link shows them again. */
+/** Products that cannot be bought at their link, whose link sells something else, or that
+ *  repeat another product. Saving a new link shows them again. */
 export const HIDDEN_SLUGS = new Set([
   'true-to-skin-caffeine-eye-cream', // link sells an AHA/BHA/PHA peeling gel
   'garnier-bright-eye-cream', // link is a free gift, not for sale
@@ -243,6 +279,23 @@ export const HIDDEN_SLUGS = new Set([
   'garnier-bright-vit-c-serum', // same link as the booster serum, sold out
   'scarlett-brightening-serum', // link sells Bye Dull Skin Serum, sold out
   'somethinc-aha-bha-toner', // sold out
+  'somethinc-5-niacinamide-barrier-serum', // product gone
+  'the-originote-retinol-b3-serum', // product gone
+  'hanasui-brightening-serum', // archived, same serum as hanasui-power-bright-serum
+  'avoskin-your-skin-bae-glow-concentrate-treatment', // archived by the seller
+  'true-to-skin-mugwort-cica-moisturizer', // archived by the seller
+  'whitelab-cera-mug-barrier-moisturizing-gel', // archived by the seller
+  'dear-me-beauty-skin-barrier-sunscreen-spf50-pa', // sold out
+  'somethinc-holyshield-uv-watery-sunscreen-gel-spf50', // sold out
+  'hada-labo-gokujyun-ultimate-moisturizing-face-wash', // sold out
+  'the-originote-ceraluronic-essence-toner', // sold out
+  'isntree-hyaluronic-acid-toner', // sold out
+  'nacific-fresh-herb-origin-eye-cream', // sold out
+  'azarine-c-white-lightening-eye-serum', // link has no eye product
+  'joylab-eye-on-diet-caffeine-eye-cream', // link sells repacked 2 to 5 ml portions
+  'skintific-10-niacinamide-brightening-serum', // repeats skintific-niacinamide-10-serum
+  'whitelab-n10-niacinamide-serum', // repeats whitelab-niacinamide-10-serum
+  'azarine-hydrasoothe-sunscreen-gel-spf45-pa', // repeats azarine-hydrasoothe-spf45
 ])
 
 interface ProductRow {

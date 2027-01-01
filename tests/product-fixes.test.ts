@@ -15,8 +15,8 @@ const row = (slug: string, title: string) => ({
   updatedAt: new Date('2026-05-15'),
 })
 
-assert.equal(Object.keys(PRODUCT_FIXES).length, 35)
-assert.equal(HIDDEN_SLUGS.size, 13)
+assert.equal(Object.keys(PRODUCT_FIXES).length, 41)
+assert.equal(HIDDEN_SLUGS.size, 30)
 // Every entry points at a known product, and nothing is both corrected and hidden.
 for (const slug of [...Object.keys(PRODUCT_FIXES), ...HIDDEN_SLUGS]) assert.ok(specificAffiliateLinks[slug], slug)
 for (const slug of HIDDEN_SLUGS) assert.equal(PRODUCT_FIXES[slug], undefined)
@@ -56,13 +56,19 @@ for (const product of catalog) {
 // Sizes in the title count as known, even when there are several.
 const avoskin = catalog.find((p) => p.slug === 'avoskin-miraculous-retinol')!
 assert.doesNotMatch(getProductNotes(avoskin, catalog).cons.join(' '), /Isi kemasan belum/)
-// The dry-skin guide does not pick an acne cleanser.
-const card = (title: string, priceMin: number) =>
-  ({ slug: title, title, category: 'cleanser', priceMin, image: '', affiliateUrl: '' }) as ProductCardProps
+// The dry-skin guide picks neither an acne cleanser nor a set with a peeling.
+const card = (title: string, priceMin: number, category: CategorySlug = 'cleanser') =>
+  ({ slug: title, title, category, priceMin, image: '', affiliateUrl: '' }) as ProductCardProps
 const dry = GUIDES.find((g) => g.slug === 'skincare-routine-kulit-kering')!
 assert.deepEqual(
   dry.build([card('Acne Gentle Foam', 1), card('Gentle Cleanser', 2)])[0].products.map((p) => p.title),
   ['Gentle Cleanser'],
+)
+assert.deepEqual(
+  dry
+    .build([card('Ceramide + Peeling', 1, 'moisturizer'), card('Ceramide Gel', 2, 'moisturizer')])[2]
+    .products.map((p) => p.title),
+  ['Ceramide Gel'],
 )
 
 console.log('product fixes tests passed')

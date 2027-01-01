@@ -95,7 +95,8 @@ export const GUIDES: Guide[] = [
       {
         heading: '3. Pelembap untuk skin barrier',
         text: 'Pakai saat kulit masih sedikit lembap. Ceramide membantu kulit menahan air.',
-        products: cheapest(catalog, 'moisturizer', /ceramide|barrier/i),
+        // A set that includes an acid peeling is no pick for dry skin.
+        products: cheapest(catalog, 'moisturizer', /^(?!.*peeling).*(ceramide|barrier)/i),
       },
       {
         heading: '4. Sunscreen di pagi hari',
