@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { pinFeed, PINS_START, schedulePins } from '../lib/pins'
+import { GUIDES } from '../lib/guides'
+import { GUIDE_SLOTS, pinFeed, PINS_START, schedulePins } from '../lib/pins'
 
 const guides = [{ slug: 'g', title: 'Panduan <A> & B', description: 'Isi' }]
 const products = [
@@ -24,4 +25,13 @@ const guideXml = pinFeed('panduan', pins, PINS_START)
 assert.match(guideXml, /Panduan &lt;A&gt; &amp; B/)
 assert.match(guideXml, /utm_source=pinterest&amp;utm_medium=social/)
 assert.match(guideXml, /link afiliasi/)
+
+// Published pins keep their dates: later guides take their slot, and nothing is pinned twice.
+const many = Array.from({ length: 12 }, (_, i) => ({ slug: `p${i + 10}`, title: 'P', category: 'serum' as const }))
+const live = schedulePins(GUIDES, [...many, { slug: 'azarine-hydrasoothe-spf45', title: 'A', category: 'sunscreen' }])
+assert.ok(live.every((pin) => pin.slug !== 'azarine-hydrasoothe-spf45'))
+for (const { slug } of GUIDES.slice(7)) {
+  assert.ok(GUIDE_SLOTS[slug] !== undefined, `${slug} needs a slot in GUIDE_SLOTS`)
+  assert.equal(live.findIndex((pin) => pin.slug === slug), GUIDE_SLOTS[slug])
+}
 console.log('pins ok')

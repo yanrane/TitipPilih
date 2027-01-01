@@ -26,6 +26,23 @@ const FIRST = [
   'azarine-hydrasoothe-spf45',
 ]
 
+/** Pinned on 1 January 2027, then pushed out of the feed by newer guides. Listing them again would pin them twice. */
+const ALREADY_PINNED = [
+  'wardah-crystal-secret-dark-spot-brightening-serum',
+  'some-by-mi-aha-bha-pha-30-days-miracle-toner',
+  'azarine-hydrasoothe-spf45',
+  'avoskin-advanced-action-eye-ampoule',
+]
+
+/**
+ * Place in the queue for guides added once pinning had begun (0 = PINS_START, three a day).
+ * Give each new guide a slot that is still in the future, so published pins keep their dates.
+ */
+export const GUIDE_SLOTS: Partial<Record<string, number>> = {
+  'sunscreen-kulit-berminyak': 9,
+  'rangkaian-skincare-hemat': 10,
+}
+
 interface PinProduct {
   slug: string
   title: string
@@ -44,26 +61,34 @@ export const boardOf = (category: CategorySlug): Board =>
   category === 'serum' || category === 'sunscreen' ? category : 'perawatan'
 
 /**
- * Guides first, then the searched products, then the rest.
- * ponytail: dates follow list order, so a new guide delays later pins by one slot. Store dates
- * in the database if the order ever has to be fixed.
+ * Guides first, then the searched products, then the rest; guides with a slot go to that slot.
+ * ponytail: dates follow list order, so a product added or hidden still moves the pins after it.
+ * Store dates in the database if products start changing often.
  */
 export function schedulePins(
   guides: Pick<Guide, 'slug' | 'title' | 'description'>[],
   products: PinProduct[],
 ): Pin[] {
   const rank = ({ slug }: PinProduct) => (FIRST.includes(slug) ? FIRST.indexOf(slug) : FIRST.length)
-  const sorted = [...products].sort((a, b) => rank(a) - rank(b) || a.slug.localeCompare(b.slug))
+  const sorted = products.filter((p) => !ALREADY_PINNED.includes(p.slug)).sort((a, b) => rank(a) - rank(b) || a.slug.localeCompare(b.slug))
 
-  return [
-    ...guides.map(({ slug, title, description }) => ({ slug, title, description, board: 'panduan' as Board })),
+  const guidePins = guides.map(({ slug, title, description }) => ({ slug, title, description, board: 'panduan' as Board }))
+
+  const queue = [
+    ...guidePins.filter((pin) => GUIDE_SLOTS[pin.slug] === undefined),
     ...sorted.map(({ slug, title, category }) => ({
       slug,
       title,
       description: `${title}: cek kandungan, harga satuan, cara pakai, dan pembandingnya. Disusun dari data, belum kami uji.`,
       board: boardOf(category),
     })),
-  ].map((pin, index) => ({
+  ]
+  for (const pin of guidePins) {
+    const slot = GUIDE_SLOTS[pin.slug]
+    if (slot !== undefined) queue.splice(slot, 0, pin)
+  }
+
+  return queue.map((pin, index) => ({
     ...pin,
     date: new Date(PINS_START.getTime() + (Math.floor(index / PER_DAY) * 24 + (index % PER_DAY) * 5) * 3_600_000),
   }))
