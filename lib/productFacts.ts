@@ -20,6 +20,8 @@ export interface ProductFacts {
   ingredients?: { list: string; source: Source }
   /** Replaces the general advice for the category. */
   usage?: { text: string; source: Source }
+  /** Short answers to what people search for. Only what the sources above support. */
+  questions?: { q: string; a: string }[]
 }
 
 const bpom = (label: string, id: string): Source => ({
@@ -37,6 +39,16 @@ export const PRODUCT_FACTS: Partial<Record<string, ProductFacts>> = {
       list: 'Aqua, Glycerin, Propanediol, Ethylhexyl methoxycinnamate, Butyl methoxydibenzoylmethane, Aloe barbadensis juice extract, Portulaca oleracea extract, Sodium hyaluronate, Niacinamide, Cucumis sativus fruit extract, Tea camelia sinensis extract, Punica granatum fruit extract, Phenoxyethanol, Octocrylene, Butylene glycol, Sodium acrylates/C10-30 alkyl acrylates crosspolymer, Propolis, Piscea abies extract, Allantoin, Xanthan gum, Panthenol, Disodium EDTA, Lecithin',
       source: { label: 'Watsons Indonesia', url: 'https://www.watsons.co.id/id/azarine-azarine-hydrasoothe-sunscreen-gel-spf45-pa-50ml/p/BP_36163' },
     },
+    questions: [
+      {
+        q: 'Apakah Azarine Hydrasoothe SPF45 memakai filter kimia atau fisik?',
+        a: 'Filter yang tercantum adalah ethylhexyl methoxycinnamate, butyl methoxydibenzoylmethane, dan octocrylene. Ketiganya filter kimia (organik). Zinc oxide dan titanium dioxide tidak ada di daftar.',
+      },
+      {
+        q: 'Apakah mengandung pewangi atau alkohol?',
+        a: 'Daftar bahannya tidak mencantumkan fragrance, parfum, atau alkohol (ethanol). Ada beberapa ekstrak tumbuhan dan propolis, jadi tetap coba dulu di area kecil bila kulitmu sensitif.',
+      },
+    ],
   },
   'dear-me-beauty-skin-barrier-sunscreen-spf50-pa': {
     officialName: 'Skin Barrier Sunscreen Gel SPF 50+ PA++++',
@@ -110,6 +122,93 @@ export const PRODUCT_FACTS: Partial<Record<string, ProductFacts>> = {
       text: 'Ambil kira-kira seukuran koin dan ratakan dengan air di telapak tangan. Pijat ringan ke wajah, bilas, lalu keringkan.',
       source: { label: 'Nihonmart', url: 'https://nihonmart.id/joylab-gotta-matcha-facial-wash-100ml' },
     },
+  },
+  'somethinc-niacinamide-serum': {
+    officialName: '5% Niacinamide+Moisture Sabi Beet Serum',
+    holder: 'ROYAL PESONA INDONESIA, PT',
+    bpom: [bpom('NA18200107871', 'MAZA-299824')],
+    packs: 'Botol 1,5 ml sampai 40 ml, termasuk 20 ml, serta sachet 1,5 ml',
+    ingredients: {
+      list: 'Centella Asiatica Water, Niacinamide, Methylpropanediol, Betaine, Water, Glycerin, Polysorbate 20, Ammonium Acryloyldimethyltaurate/VP Copolymer, Polyglyceryl-10 Laurate, Tetrahydrocurcumin, Butylene Glycol, Xanthan Gum, Ethylhexylglycerin, Adenosine, Anthemis Nobilis Flower Extract, Beta Vulgaris (Beet) Root Extract, Allantoin, Caffeine, Tocopherol, 1,2-Hexanediol',
+      source: { label: 'INCIDecoder (diunggah pengguna)', url: 'https://incidecoder.com/products/somethinc-5-niacinamide-moisture-sabi-beet-serum' },
+    },
+    questions: [
+      {
+        q: 'Berapa persen niacinamide di serum Somethinc ini?',
+        a: '5%, sesuai nama yang terdaftar di BPOM. Somethinc juga mendaftarkan versi 10% dengan nama 10% Niacinamide + Moisture Sabi Beet Max Brightening Serum, jadi cek angka di botol sebelum membeli.',
+      },
+      {
+        q: 'Apakah mengandung pewangi atau alkohol?',
+        a: 'Daftar bahan yang kami temukan tidak mencantumkan fragrance, parfum, atau alkohol (ethanol). Ada ekstrak bunga chamomile, jadi hati-hati bila kamu alergi tanaman sejenisnya.',
+      },
+    ],
+  },
+  'skintific-5x-ceramide-barrier-moisturizer-gel': {
+    officialName: '5X Ceramide Barrier Moisture Gel',
+    holder: 'MAY SUN YVAN, PT',
+    bpom: [
+      bpom('NA18260108650', 'MAZA-3583657521'),
+      bpom('NA11250100769', 'MAZA-3583552903'),
+      bpom('NA18240108476', 'MAZA-3583419201'),
+      bpom('NA11230100349', 'MAZA-3583293178'),
+    ],
+    packs: 'Pot 6 g sampai 100 g, termasuk 30 g',
+    ingredients: {
+      list: 'Aqua, Butylene Glycol, Hydrogenated Polyisobutene, Dimethicone, Glycerin, Propylene Glycol, 1,2-Hexanediol, Hydroxyacetophenone, PEG-400, Ammonium Acryloyldimethyltaurate/VP Copolymer, Hydrogenated Lecithin, Panthenol, Phytosteryl/Octyldodecyl Lauroyl Glutamate, Carbomer, Allantoin, PCA, Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer, Squalane, Ceramide NP, Ceramide NS, Ceramide NG, Ceramide AS, Ceramide EOP, Ceramide AP, Sodium Hyaluronate, Hydrolyzed Collagen, Centella Asiatica Extract, Sodium Hydroxide, Hamamelis Virginiana (Witch Hazel) Extract, Trehalose, Ectoin, Sophora Flavescens Root Extract, Opuntia Ficus-Indica Stem Extract, Ophiopogon Japonicus Root Extract, Yeast Polysaccharides, Pentylene Glycol, Disodium EDTA-Copper, Polysorbate 60, T-Butyl Alcohol, Citrus Aurantium Amara (Bitter Orange) Flower Oil, Sorbitan Isostearate, Citrus Aurantium Bergamia (Bergamot) Fruit Oil, Citrus Medica Limonum (Lemon) Peel Oil',
+      source: { label: 'INCIDecoder (diunggah pengguna)', url: 'https://incidecoder.com/products/skintific-5x-ceramide-barrier-moisturizer-gel' },
+    },
+    questions: [
+      {
+        q: 'Apa beda versi biasa dan Light Texture?',
+        a: 'Keduanya terdaftar terpisah di BPOM dan daftar bahannya berbeda. Di kemasan, versi Light Texture ditujukan untuk kulit normal sampai berminyak. Data BPOM dan daftar bahan di halaman ini untuk versi biasa.',
+      },
+      {
+        q: 'Apakah aman untuk kulit sensitif?',
+        a: 'Kami tidak bisa memastikannya. Daftar bahannya memuat tiga minyak jeruk (bitter orange, bergamot, dan lemon) yang bisa mengiritasi sebagian orang. Coba dulu di area kecil.',
+      },
+    ],
+  },
+  // The pack on sale says Corrector; the older Dark Spot & Brightening Serum is another record.
+  'wardah-crystal-secret-dark-spot-brightening-serum': {
+    officialName: 'Crystal Secret Dark Spot Corrector Serum',
+    holder: 'PARAGON TECHNOLOGY AND INNOVATION, PT',
+    bpom: [bpom('NA18261903181', 'MAZA-3583699437')],
+    packs: 'Botol pump 20 ml',
+    ingredients: {
+      list: 'Aqua, Glycerin, Cyclopentasiloxane, Niacinamide, Dimethicone, Butylene Glycol, Aluminum Starch Octenylsuccinate, Pentylene Glycol, Trehalose, Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer, Polymethyl Methacrylate, Phenoxyethanol, Cetearyl Dimethicone Crosspolymer, Bisabolol, Chlorphenesin, Glyceryl Polyacrylate, Disodium EDTA, Sodium Hydroxide, Fragrance, 1,2-Hexanediol, Caprylyl Glycol, Tranexamoyl Dipeptide-23, Alpha-Arbutin, Leontopodium Alpinum Extract, Citric Acid, Potassium Sorbate, Sodium Benzoate',
+      source: { label: 'INCIDecoder (diunggah pengguna)', url: 'https://incidecoder.com/products/wardah-crystal-secret-dark-spot-corrector-serum' },
+    },
+    questions: [
+      {
+        q: 'Apa beda Dark Spot Corrector dan Dark Spot & Brightening Serum?',
+        a: 'BPOM mencatat keduanya sebagai produk terpisah. Kemasan yang dijual di toko yang kami tautkan bertuliskan Dark Spot Corrector Serum, jadi data di halaman ini memakai versi itu. Cocokkan nama di botol saat barang datang.',
+      },
+      {
+        q: 'Apa bahan pencerahnya?',
+        a: 'Daftar bahannya memuat niacinamide, tranexamoyl dipeptide-23, alpha-arbutin, dan ekstrak edelweiss (Leontopodium alpinum).',
+      },
+      {
+        q: 'Apakah flek bisa hilang dalam 7 hari?',
+        a: 'Jangan jadikan patokan. Angka itu klaim di gambar toko, dan kami belum menemukan atau memeriksa buktinya. Hasil tiap orang berbeda, dan sunscreen tetap perlu dipakai setiap pagi.',
+      },
+    ],
+  },
+  'some-by-mi-aha-bha-pha-30-days-miracle-toner': {
+    officialName: 'AHA-BHA-PHA 30 Days Miracle Toner',
+    holder: 'JNB COSMAP INDONESIA, PT',
+    bpom: [bpom('NA26261200002 (Ver2)', 'MAZA-3583588089'), bpom('NA26231200917', 'MAZA-3583311417')],
+    packs: 'Botol 6, 30, 100, dan 150 ml, serta sachet 1,5 ml',
+    // No ingredient list: the one we found is from 2020, before the Ver2 registration.
+    questions: [
+      {
+        q: 'Apa beda versi lama dan Ver2?',
+        a: 'BPOM mencatat dua pendaftaran, dan yang terbaru bernama Ver2. Kami belum menemukan penjelasan resmi tentang perbedaan isinya. Cocokkan nomor BPOM dan daftar bahan di botol yang kamu terima.',
+      },
+      {
+        q: 'Apakah kulit membaik dalam 30 hari?',
+        a: '"30 Days Miracle" adalah nama produk, bukan jaminan hasil. Kami belum menguji produk ini.',
+      },
+    ],
   },
   // Added through the admin form; the slug comes from the product name typed there.
   'hanasui-pdrn-bright-c-sunscreen-serum-spf-50-pa-30ml': {

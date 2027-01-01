@@ -14,6 +14,7 @@ import { GuideArticle } from '@/components/review/GuideArticle'
 import { getAllProducts } from '@/lib/db/products'
 import { findReviewBySlug } from '@/lib/db/reviews'
 import { getGuide } from '@/lib/guides'
+import { PRODUCT_FACTS } from '@/lib/productFacts'
 import { formatRupiah } from '@/lib/utils'
 import type { CategorySlug } from '@/types'
 import { getProductPairing } from '@/lib/productPairings'
@@ -71,10 +72,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const review = guide ? null : await findReviewBySlug(slug)
   if (!guide && !review) notFound()
 
-  const title = guide?.title ?? `${review!.title}: Harga & Kandungan`
+  // "Review" only where the page has sourced facts to review.
+  const sourced = PRODUCT_FACTS[slug] !== undefined
+  const title =
+    guide?.title ?? (sourced ? `Review ${review!.title}` : `${review!.title}: Harga & Kandungan`)
   const description =
     guide?.description ??
-    `${review!.title} mulai ${formatRupiah(review!.priceMin)}. Lihat kandungan di nama produk, cara pakai, hal yang perlu dicek, dan alternatif seharga.`
+    (sourced
+      ? `Review berbasis data, belum kami uji: harga mulai ${formatRupiah(review!.priceMin)}, nomor BPOM, kandungan, perbandingan harga, dan hal yang perlu dicek.`
+      : `${review!.title} mulai ${formatRupiah(review!.priceMin)}. Lihat kandungan di nama produk, cara pakai, hal yang perlu dicek, dan alternatif seharga.`)
   const image = absoluteUrl(review?.image ?? '/opengraph-image')
   return {
     title,

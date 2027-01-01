@@ -91,3 +91,17 @@ assert.deepEqual(
 )
 
 console.log('product notes tests passed')
+
+// Peers: same category with one clear size, shared active first. Bundles and other categories never.
+{
+  const own = p('A Niacinamide Serum 20ml', 'serum', 100_000)
+  const peers = getProductNotes(own, [
+    own,
+    p('B Retinol Serum 20ml', 'serum', 99_000),
+    p('C Niacinamide Serum 30ml', 'serum', 60_000),
+    p('D Paket Niacinamide Serum 20ml', 'serum', 100_000),
+    p('E Niacinamide Toner 20ml', 'toner', 100_000),
+  ]).peers
+  assert.deepEqual(peers.map((x) => x.title[0]), ['C', 'B'])
+  assert.match(peers[0].pricePerUnit, /2\.000 per ml/)
+}

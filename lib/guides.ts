@@ -9,7 +9,7 @@ export interface GuideStep {
   products: ProductCardProps[]
 }
 
-interface Guide {
+export interface Guide {
   slug: string
   title: string
   description: string

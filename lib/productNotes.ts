@@ -21,6 +21,14 @@ export interface Ingredient {
   caution?: string
 }
 
+export interface Peer {
+  slug: string
+  title: string
+  size: string
+  priceMin: number
+  pricePerUnit: string
+}
+
 export interface ProductNotes {
   ingredients: Ingredient[]
   /** e.g. "20 ml", only when the title states exactly one size. */
@@ -35,9 +43,13 @@ export interface ProductNotes {
   /** Set when the usage text comes from the brand or a shop, not from general advice. */
   usageSource?: Source
   checks: string[]
+  /** Up to three comparable products; same active in the name first, then closest price. */
+  peers: Peer[]
   /** Set when the product name promises an ingredient that our sources do not confirm. */
   nameNote?: string
 }
+
+const BUNDLE = /paket|bundle|\d\s?pcs|\d\s?in\s?1/i
 
 const NAME_NOTES: Partial<Record<string, string>> = {
   'joylab-eye-on-diet-caffeine-eye-cream':
@@ -191,6 +203,38 @@ export function getCategoryNoun(category: CategorySlug): string {
   return CATEGORY[category].noun
 }
 
+/** Undefined for bundles and for titles without exactly one size. */
+function packOf({ title, priceMin }: Pick<NoteProduct, 'title' | 'priceMin'>) {
+  const sizes = [...title.matchAll(/(\d+)\s?(ml|g)\b/gi)]
+  if (sizes.length !== 1 || BUNDLE.test(title)) return undefined
+  const unit = sizes[0][2].toLowerCase()
+  return {
+    size: `${sizes[0][1]} ${unit}`,
+    pricePerUnit: `${formatRupiah(Math.round(priceMin / Number(sizes[0][1])))} per ${unit}`,
+  }
+}
+
+const activesIn = (title: string) => INGREDIENTS.filter((item) => item.pattern.test(title))
+
+function findPeers(product: NoteProduct, catalog: NoteProduct[]): Peer[] {
+  const actives = activesIn(product.title)
+  return catalog
+    .filter((p) => p.slug !== product.slug && p.category === product.category)
+    .flatMap((p) => {
+      const pack = packOf(p)
+      if (!pack) return []
+      const shared = activesIn(p.title).some((item) => actives.includes(item))
+      return [{ slug: p.slug, title: p.title, priceMin: p.priceMin, ...pack, shared }]
+    })
+    .sort(
+      (a, b) =>
+        Number(b.shared) - Number(a.shared) ||
+        Math.abs(a.priceMin - product.priceMin) - Math.abs(b.priceMin - product.priceMin),
+    )
+    .slice(0, 3)
+    .map(({ slug, title, size, priceMin, pricePerUnit }) => ({ slug, title, size, priceMin, pricePerUnit }))
+}
+
 /** "Halal" and friends are left out on purpose: a title is not a certificate. */
 export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): ProductNotes {
   const { title, priceMin } = product
@@ -199,9 +243,7 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
   const nameNote = NAME_NOTES[product.slug]
   const ingredients = nameNote
     ? []
-    : INGREDIENTS.filter((item) => item.pattern.test(title)).map(
-        ({ name, what, caution }) => ({ name, what, caution }),
-      )
+    : activesIn(title).map(({ name, what, caution }) => ({ name, what, caution }))
 
   const prices = [
     priceMin,
@@ -212,12 +254,8 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
   const priceRank = 1 + prices.filter((price) => price < priceMin).length
   const peerCount = prices.length
 
-  const sizes = [...title.matchAll(/(\d+)\s?(ml|g)\b/gi)]
-  const isBundle = /paket|bundle|\d\s?pcs|\d\s?in\s?1/i.test(title)
-  const single = sizes.length === 1 && !isBundle ? sizes[0] : undefined
-  const size = single && `${single[1]} ${single[2].toLowerCase()}`
-  const pricePerUnit =
-    single && `${formatRupiah(Math.round(priceMin / Number(single[1])))} per ${single[2].toLowerCase()}`
+  const hasSize = /\d\s?(ml|g)\b/i.test(title)
+  const pack = packOf(product)
 
   const pros: string[] = []
   const cons = [nameNote, product.note].filter((text) => text !== undefined)
@@ -263,7 +301,7 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
     if (priceRank <= Math.ceil(peerCount / 2)) pros.push(position)
     else cons.push(position)
   }
-  if (sizes.length === 0 && !isBundle) cons.push('Isi kemasan belum tercatat di katalog kami. Cek ukurannya sebelum membandingkan harga')
+  if (!hasSize && !BUNDLE.test(title)) cons.push('Isi kemasan belum tercatat di katalog kami. Cek ukurannya sebelum membandingkan harga')
   if (ingredients.length === 0 && !spf && !nameNote && !facts) {
     cons.push('Nama produk tidak menyebut bahan aktif. Baca daftar bahan di halaman penjual')
   }
@@ -272,8 +310,9 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
 
   return {
     ingredients,
-    size,
-    pricePerUnit,
+    size: pack?.size,
+    pricePerUnit: pack?.pricePerUnit,
+    peers: findPeers(product, catalog),
     priceRank,
     peerCount,
     pros,

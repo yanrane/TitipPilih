@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { X, Camera, Music2 } from 'lucide-react'
 import { formatRupiah } from '@/lib/utils'
 import { getDonationStats } from '@/lib/db/donations'
 
@@ -104,23 +103,6 @@ export async function Footer() {
                   </li>
                 ))}
               </ul>
-            </div>
-            <div className="flex items-center gap-3 mt-2">
-              <a href="https://twitter.com/titippilih" target="_blank" rel="noopener noreferrer"
-                className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-rose-50"
-                aria-label="TitipPilih di Twitter/X">
-                <X size={18} />
-              </a>
-              <a href="https://instagram.com/titippilih" target="_blank" rel="noopener noreferrer"
-                className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-rose-50"
-                aria-label="TitipPilih di Instagram">
-                <Camera size={18} />
-              </a>
-              <a href="https://tiktok.com/@titippilih" target="_blank" rel="noopener noreferrer"
-                className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-rose-50"
-                aria-label="TitipPilih di TikTok">
-                <Music2 size={18} />
-              </a>
             </div>
           </div>
         </div>
