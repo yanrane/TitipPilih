@@ -1,4 +1,10 @@
 import type { MetadataRoute } from 'next'
+import { GUIDES } from '@/lib/guides'
+import { prisma } from '@/lib/prisma'
+
+// Read per request so new products appear at once. A DB outage gives a 500, which crawlers
+// retry, instead of a cached sitemap with the products missing.
+export const dynamic = 'force-dynamic'
 
 const BASE_URL = 'https://titippilih.id'
 
@@ -12,19 +18,12 @@ const categorySlugList = [
   'bodycare',
 ]
 
-const reviewSlugList = [
-  'azarine-hydrasoothe-spf45',
-  'skintific-barrier-cream',
-  'somethinc-niacinamide-serum',
-  'cetaphil-gentle-cleanser',
-  'scarlett-brightening-serum',
-  'skincare-routine-kulit-kering',
-  'rekomendasi-sunscreen-lokal-2026',
-  'scarlett-shower-scrub',
-  'skintific-5x-ceramide-barrier-moisturizer-gel',
-]
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await prisma.product.findMany({
+    select: { slug: true },
+    orderBy: { slug: 'asc' },
+  })
 
-export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: BASE_URL,
@@ -69,7 +68,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }))
 
-  const reviewRoutes: MetadataRoute.Sitemap = reviewSlugList.map((slug) => ({
+  const reviewRoutes: MetadataRoute.Sitemap = [...GUIDES, ...products].map(({ slug }) => ({
     url: `${BASE_URL}/review/${slug}`,
     changeFrequency: 'monthly',
     priority: 0.6,
