@@ -59,6 +59,7 @@ export const metadata: Metadata = {
       'wBmTfRUwEZ8nlvscIFXyLV9DlrDMCkTGoRcUj4jeb5I',
       '6WqVWJR3OAi1aWmqIdQqacpOTi8QrLfMrHcS0U6rBms',
     ],
+    other: { 'p:domain_verify': '47c7a0b93051d9f6f56cd03ac57e6692' },
   },
   openGraph: {
     siteName: 'TitipPilih',
