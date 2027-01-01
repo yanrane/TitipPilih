@@ -37,7 +37,7 @@ export function affiliateLink(ids: string): string {
 }
 
 /** Returns the API body, or the reasons this item is held back. */
-export function prepare(item: unknown, existing: Existing[]): { body: object; title: string; ids: string } | { errors: string[] } {
+export function prepare(item: unknown, existing: Existing[]): { body: object; title: string; ids: string; image: string } | { errors: string[] } {
   if (typeof item !== 'object' || item === null) return { errors: ['bukan objek'] }
   const { nama, harga, rating, kategori, gambar, link } = item as Record<string, unknown>
   const product = shopeeIds(String(link ?? ''))
@@ -66,7 +66,19 @@ export function prepare(item: unknown, existing: Existing[]): { body: object; ti
   )
   if (twin) errors.push(`sudah ada di katalog: ${twin.title}`)
 
-  return errors.length ? { errors } : { body: parsed.data, title, ids: product.ids }
+  return errors.length ? { errors } : { body: parsed.data, title, ids: product.ids, image: parsed.data.img! }
+}
+
+/** A well-formed image address can still be dead, which would publish a product without a photo. */
+export async function imageError(url: string, get: typeof fetch = fetch): Promise<string | null> {
+  try {
+    const response = await get(url, { signal: AbortSignal.timeout(20_000) })
+    await response.body?.cancel()
+    const type = response.headers.get('content-type') ?? ''
+    return response.ok && type.startsWith('image/') ? null : `gambar tidak bisa dibuka (${response.status} ${type})`
+  } catch {
+    return 'gambar tidak bisa dibuka'
+  }
 }
 
 function readToken(): string {
@@ -94,9 +106,10 @@ async function main() {
   for (const [index, item] of items.entries()) {
     const label = `${index + 1}. ${(item as { nama?: string } | null)?.nama ?? '(tanpa nama)'}`
     const result = prepare(item, existing)
-    if ('errors' in result) {
+    const badImage = 'errors' in result ? null : await imageError(new URL(result.image, base).href)
+    if ('errors' in result || badImage) {
       held++
-      console.log(`DITAHAN ${label}: ${result.errors.join('; ')}`)
+      console.log(`DITAHAN ${label}: ${'errors' in result ? result.errors.join('; ') : badImage}`)
       continue
     }
     existing.push({ title: result.title, affiliateUrl: affiliateLink(result.ids) })

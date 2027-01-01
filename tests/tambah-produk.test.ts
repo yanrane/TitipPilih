@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { resolveAffiliateUrl } from '../lib/specificAffiliateLinks'
 import { appendAffiliateTrackingParams } from '../lib/tracking'
-import { affiliateLink, prepare, shopeeIds } from '../scripts/tambah-produk'
+import { affiliateLink, imageError, prepare, shopeeIds } from '../scripts/tambah-produk'
 
 const item = {
   nama: 'Hanasui Serum Contoh 20ml',
@@ -44,4 +44,12 @@ assert.equal(sent.searchParams.get('affiliate_id'), '11350100934')
 assert.equal(sent.searchParams.get('origin_link'), 'https://shopee.co.id/product/11/22')
 assert.equal(sent.searchParams.get('sub_id'), 'web__kartu__produk-baru')
 
-console.log('tambah-produk ok')
+async function images() {
+  const reply = (status: number, type: string) => (async () => new Response('x', { status, headers: { 'content-type': type } })) as typeof fetch
+  assert.equal(await imageError('https://x', reply(200, 'image/webp')), null)
+  assert.match((await imageError('https://x', reply(404, 'application/json')))!, /404/)
+  assert.match((await imageError('https://x', reply(200, 'text/html')))!, /tidak bisa dibuka/)
+  assert.match((await imageError('https://x', (async () => { throw new Error('mati') }) as typeof fetch))!, /tidak bisa dibuka/)
+  console.log('tambah-produk ok')
+}
+images().catch((error) => { console.error(error); process.exit(1) })
