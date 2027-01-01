@@ -505,6 +505,18 @@ export const PRODUCT_FIXES: Record<string, ProductFix> = {
     priceMin: 146_200,
     note: VOUCHER,
   },
+  'avoskin-your-skin-bae-niacinamide-12-centella': {
+    was: 'Avoskin Your Skin Bae Niacinamide 12% + Centella',
+    title: 'Avoskin Your Skin Bae Niacinamide 12% + Centella',
+    priceMin: 103_340,
+    note: `${VOUCHER}. Stok dengan harga diskon tinggal 2 saat itu`,
+  },
+  'azarine-radiant-luminous-serum': {
+    was: 'Azarine Radiant Luminous Serum',
+    title: 'Azarine Radiant Luminous Serum 20ml',
+    priceMin: 43_000,
+    note: VOUCHER,
+  },
 }
 
 /** Products that cannot be bought at their link, whose link sells something else, or that

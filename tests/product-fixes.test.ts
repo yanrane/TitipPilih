@@ -15,7 +15,7 @@ const row = (slug: string, title: string) => ({
   updatedAt: new Date('2026-05-15'),
 })
 
-assert.equal(Object.keys(PRODUCT_FIXES).length, 81)
+assert.equal(Object.keys(PRODUCT_FIXES).length, 83)
 assert.equal(HIDDEN_SLUGS.size, 46)
 // Every entry points at a known product, and nothing is both corrected and hidden.
 for (const slug of [...Object.keys(PRODUCT_FIXES), ...HIDDEN_SLUGS]) assert.ok(specificAffiliateLinks[slug], slug)
@@ -30,7 +30,7 @@ assert.match(olay.title, /Day Cream/)
 // A title edited in the admin wins over the correction.
 assert.equal(applyProductFixes([row(slug, 'Olay baru')])[0].title, 'Olay baru')
 // Other products pass through untouched.
-const other = row('avoskin-your-skin-bae-niacinamide-12-centella', 'Avoskin')
+const other = row('camille-happy-joy-serum', 'Camille')
 assert.deepEqual(applyProductFixes([other]), [other])
 
 // Hidden until the admin saves a new short link.
