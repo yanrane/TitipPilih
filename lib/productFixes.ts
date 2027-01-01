@@ -148,9 +148,87 @@ export const PRODUCT_FIXES: Record<string, ProductFix> = {
     title: 'The Originote Ceramella Sunscreen SPF50 PA+++ 50g',
     priceMin: 37_500,
   },
+  'avoskin-miraculous-retinol': {
+    was: 'Avoskin Miraculous Retinol Serum 0.1% 20ml',
+    title: 'Avoskin Miraculous Retinol Ampoule 30ml / Toner 20ml & 100ml',
+    priceMin: 169_000,
+    note: 'Ampoule dan toner dijual di halaman yang sama. Cek varian yang kamu pilih',
+  },
+  'scarlett-7x-ceramide-moisturizer': {
+    was: 'Scarlett 7X Ceramide Moisturizer',
+    title: 'Scarlett Paket 7X Ceramide Moisturizer + Red Exfo Peeling AHA BHA PHA',
+    priceMin: 105_000,
+    note: 'Cara pakai di halaman ini hanya untuk pelembapnya. Peeling 15% AHA BHA PHA di paket ini bukan untuk dipakai setiap pagi dan malam, jadi ikuti petunjuk di kemasannya',
+  },
+  'npure-cica-beat-the-sun-spf50-pa': {
+    was: 'NPURE Cica Beat The Sun SPF50 PA++++',
+    title: 'NPURE Cica Beat The Sun Glow SPF50 PA++++ 2pcs',
+    priceMin: 150_000,
+    note: PROMO,
+  },
+  'true-to-skin-sunfriends-soothing-sunscreen-spf50': {
+    was: 'True to Skin Sunfriends Soothing Sunscreen SPF50',
+    title: 'True to Skin Sunfriends Sunscreen Gel SPF50 PA++++ 2pcs',
+    priceMin: 142_000,
+    note: PROMO,
+  },
+  'true-to-skin-matcha-oat-gentle-cleanser': {
+    was: 'True to Skin Matcha Oat Gentle Cleanser',
+    title: 'True to Skin Matcha Oat Gentle Cleanser 2pcs',
+    priceMin: 168_000,
+    note: PROMO,
+  },
+  'emina-bright-stuff-facewash': {
+    was: 'Emina Bright Stuff Face Wash 100ml',
+    title: 'Emina Bright Stuff Face Wash Anti-Pollutant 100ml 3pcs',
+    priceMin: 94_576,
+  },
+  'wardah-uv-shield-aqua-fresh-essence-spf50-pa': {
+    was: 'Wardah UV Shield Aqua Fresh Essence SPF50 PA++++',
+    title: 'Wardah UV Shield Collagen Peptide Sunscreen Serum SPF50 PA++++',
+    priceMin: 55_040,
+    note: 'Foto kami menampilkan "Aqua Fresh Sunscreen Serum", berbeda dari nama di toko. Cek fotonya di Shopee sebelum membeli',
+  },
+  'emina-bright-stuff-cream': {
+    was: 'Emina Bright Stuff Moisturizing Cream 20ml',
+    title: 'Emina Acne Clear Moisturizing Cream 20ml',
+    priceMin: 23_000,
+  },
+  'hada-labo-hydrating-cleanser': {
+    was: 'Hada Labo Gokujyun Hyaluronic Acid Face Wash 100g',
+    title: 'Hada Labo Gokujyun / Shirojyun Ultimate Face Wash 50g & 100g',
+    priceMin: 23_700,
+    priceMax: 35_550,
+    note: 'Gokujyun (putih) dan Shirojyun (biru) adalah varian berbeda. Cek varian dan ukuran yang kamu pilih',
+  },
+  'azarine-mild-purifying-toner': {
+    was: 'Azarine Mild Purifying Toner',
+    title: 'Azarine Face Toner Series 90ml (Pilih Varian)',
+    priceMin: 47_900,
+    note: 'Ada 5 varian di toko, termasuk toner eksfoliasi. Cek varian yang kamu pilih',
+  },
+  'npure-centella-asiatica-face-toner': {
+    was: 'NPURE Centella Asiatica Face Toner',
+    title: 'NPURE Centella Asiatica Face Toner 30ml, 80ml, 150ml',
+    priceMin: 32_200,
+    priceMax: 121_000,
+  },
+  'hanasui-power-bright-serum': {
+    was: 'Hanasui Power Bright Expert Serum Niacinamide 10%',
+    title: 'Hanasui Power Bright Expert Serum Niacinamide 10% 20ml',
+    priceMin: 34_287,
+    priceMax: 160_718,
+    note: 'Toko menjual isi 1, 3, dan 5. Cek jumlah yang kamu pilih',
+  },
+  'glad2glow-3pcs-serum-bundle': {
+    was: 'Glad2Glow 3PCS Serum Bundle — Niacinamide + AHA + Retinol',
+    title: 'Glad2Glow Serum 3pcs (Pilih 1 dari 7 Varian)',
+    priceMin: 99_750,
+    note: 'Isinya 3 botol dari varian yang sama, bukan campuran. Cek bahan aktif varian yang kamu pilih',
+  },
 }
 
-/** Products whose link is dead or sells something else. Saving a new link shows them again. */
+/** Products that cannot be bought at their link, or whose link sells something else. Saving a new link shows them again. */
 export const HIDDEN_SLUGS = new Set([
   'true-to-skin-caffeine-eye-cream', // link sells an AHA/BHA/PHA peeling gel
   'garnier-bright-eye-cream', // link is a free gift, not for sale
@@ -158,6 +236,13 @@ export const HIDDEN_SLUGS = new Set([
   'whitelab-uv-shield-tank-sunscreen-gel-spf50-pa', // product gone
   'bioaqua-nicotinamide-eye-cream', // product gone
   'dear-me-beauty-skin-barrier-water-essence', // link sells the water cream, archived
+  'avoskin-the-great-shield-sunscreen-spf50-pa', // product gone
+  'emina-bright-stuff-essence-toner', // product gone
+  'serum-anti-aging-botox-effect', // archived by the seller
+  'garnier-vit-c-booster-serum', // sold out
+  'garnier-bright-vit-c-serum', // same link as the booster serum, sold out
+  'scarlett-brightening-serum', // link sells Bye Dull Skin Serum, sold out
+  'somethinc-aha-bha-toner', // sold out
 ])
 
 interface ProductRow {

@@ -249,7 +249,7 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
     if (priceRank <= Math.ceil(peerCount / 2)) pros.push(position)
     else cons.push(position)
   }
-  if (!size && !isBundle) cons.push('Isi kemasan belum tercatat di katalog kami. Cek ukurannya sebelum membandingkan harga')
+  if (sizes.length === 0 && !isBundle) cons.push('Isi kemasan belum tercatat di katalog kami. Cek ukurannya sebelum membandingkan harga')
   if (ingredients.length === 0 && !spf && !nameNote && !facts) {
     cons.push('Nama produk tidak menyebut bahan aktif. Baca daftar bahan di halaman penjual')
   }

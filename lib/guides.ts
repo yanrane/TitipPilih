@@ -84,7 +84,8 @@ export const GUIDES: Guide[] = [
       {
         heading: '1. Pembersih lembut',
         text: 'Pilih pembersih yang tidak membuat kulit terasa tertarik. Di pagi hari, membilas dengan air saja juga boleh bila kulitmu sangat kering.',
-        products: cheapest(catalog, 'cleanser', /gentle|hydrat|moisturi/i),
+        // Acne cleansers tend to be drying, even when the name says gentle.
+        products: cheapest(catalog, 'cleanser', /^(?!.*acne).*(gentle|hydrat|moisturi)/i),
       },
       {
         heading: '2. Toner yang melembapkan',

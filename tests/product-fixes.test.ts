@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { applyProductFixes, HIDDEN_SLUGS, isHidden, PRODUCT_FIXES } from '../lib/productFixes'
+import { GUIDES } from '../lib/guides'
 import { getProductNotes } from '../lib/productNotes'
 import { specificAffiliateLinks } from '../lib/specificAffiliateLinks'
-import type { CategorySlug } from '../types'
+import type { CategorySlug, ProductCardProps } from '../types'
 
 const row = (slug: string, title: string) => ({
   slug,
@@ -14,8 +15,8 @@ const row = (slug: string, title: string) => ({
   updatedAt: new Date('2026-05-15'),
 })
 
-assert.equal(Object.keys(PRODUCT_FIXES).length, 22)
-assert.equal(HIDDEN_SLUGS.size, 6)
+assert.equal(Object.keys(PRODUCT_FIXES).length, 35)
+assert.equal(HIDDEN_SLUGS.size, 13)
 // Every entry points at a known product, and nothing is both corrected and hidden.
 for (const slug of [...Object.keys(PRODUCT_FIXES), ...HIDDEN_SLUGS]) assert.ok(specificAffiliateLinks[slug], slug)
 for (const slug of HIDDEN_SLUGS) assert.equal(PRODUCT_FIXES[slug], undefined)
@@ -51,5 +52,17 @@ for (const product of catalog) {
   const { pros, cons } = getProductNotes(product, catalog)
   assert.ok(pros.length > 0 && cons.length > 0, product.title)
 }
+
+// Sizes in the title count as known, even when there are several.
+const avoskin = catalog.find((p) => p.slug === 'avoskin-miraculous-retinol')!
+assert.doesNotMatch(getProductNotes(avoskin, catalog).cons.join(' '), /Isi kemasan belum/)
+// The dry-skin guide does not pick an acne cleanser.
+const card = (title: string, priceMin: number) =>
+  ({ slug: title, title, category: 'cleanser', priceMin, image: '', affiliateUrl: '' }) as ProductCardProps
+const dry = GUIDES.find((g) => g.slug === 'skincare-routine-kulit-kering')!
+assert.deepEqual(
+  dry.build([card('Acne Gentle Foam', 1), card('Gentle Cleanser', 2)])[0].products.map((p) => p.title),
+  ['Gentle Cleanser'],
+)
 
 console.log('product fixes tests passed')
