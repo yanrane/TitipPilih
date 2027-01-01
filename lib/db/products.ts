@@ -1,4 +1,5 @@
 import { cache } from 'react'
+import { pickDiverseTrio } from '@/lib/highlights'
 import { prisma } from '@/lib/prisma'
 import type { ProductCardProps, CategorySlug } from '@/types'
 import type { QuickPickProduct } from '@/lib/quickPicks'
@@ -114,9 +115,9 @@ export async function getTrendingProducts(): Promise<ProductCardProps[]> {
     const products = await prisma.product.findMany({
       where: { trending: true },
       orderBy: { createdAt: 'desc' },
-      take: 3,
+      take: 20,
     })
-    return products.length > 0 ? products.map(mapProduct) : TRENDING_FALLBACK
+    return products.length > 0 ? pickDiverseTrio(products.map(mapProduct)) : TRENDING_FALLBACK
   } catch {
     return TRENDING_FALLBACK
   }
