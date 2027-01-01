@@ -105,6 +105,54 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    slug: 'hanasui-pdrn-sunscreen-layak-dibeli',
+    title: 'Hanasui PDRN Sunscreen SPF 50+: Layak Dibeli atau Cuma Tren PDRN?',
+    description:
+      'Isi, cara pakai, dan kekurangan Hanasui PDRN Bright-C Sunscreen Serum SPF 50+ PA++++ 30 ml, termasuk seberapa kuat bukti PDRN oles.',
+    category: 'sunscreen',
+    intro:
+      'Label PDRN akhir-akhir ini muncul di banyak produk perawatan kulit, dari serum sampai sunscreen. Hanasui ikut lewat PDRN Bright-C Sunscreen Serum SPF 50+ PA++++. Ini sunscreen yang masuk akal dipakai tiap hari, atau kita cuma membayar kata "PDRN" di kemasan? Jawaban pendeknya, nilai produk ini ada di sunscreen-nya, bukan di PDRN-nya.',
+    method:
+      'Artikel ini membahas satu produk, bukan peringkat, dan kami belum menguji produknya. Isinya disusun dari halaman produk di Watsons dan Shopee, data BPOM, American Academy of Dermatology, dan Dermatology Times, dicek 1 Januari 2027.',
+    build: (catalog) => [
+      {
+        heading: 'SPF 50+ PA++++',
+        text: 'SPF berkaitan dengan perlindungan terhadap UVB, dan PA berkaitan dengan perlindungan terhadap UVA. Empat tanda plus adalah tingkat tertinggi pada skala PA. Angka ini spesifikasi yang tercantum di produk, bukan hasil pengukuran kami.',
+        products: catalog.filter((p) => p.slug === 'hanasui-pdrn-bright-c-sunscreen-serum-spf-50-pa-30ml'),
+      },
+      {
+        heading: 'Tekstur menurut penjual',
+        text: 'Produk ini dipasarkan sebagai sunscreen serum dengan tekstur ringan. Itu klaim penjual, bukan hasil uji kami. Soal rasa di kulit, white cast, dan lengket atau tidaknya, kami tidak mengklaim apa-apa.',
+        products: [],
+      },
+      {
+        heading: 'Niacinamide dan vitamin C: anggap bonus',
+        text: 'Varian Bright-C membawa Nano Vitamin C dan niacinamide 2%, dua bahan yang umum dipakai untuk membantu kulit terlihat lebih cerah dan merata. Di dalam sunscreen, keduanya lebih tepat dipandang sebagai bonus, bukan pengganti serum khusus.\n\nHasil mencerahkan tidak instan. Janji wajah cerah dalam hitungan hari patut dicurigai, dari merek mana pun.',
+        products: [],
+      },
+      {
+        heading: 'Untuk kulit apa?',
+        text: 'Watsons menulis produk ini untuk kulit kusam, warna kulit tidak merata, bekas jerawat, dan noda hitam. Penjual di Shopee menulis semua jenis kulit, termasuk kulit berminyak. Kami belum menguji kecocokannya pada jenis kulit tertentu.\n\nSeri yang sama punya dua varian lain: Acne Care dengan salicylic acid untuk kulit berjerawat, dan Active Pro yang diklaim tahan air dan keringat untuk olahraga dan kegiatan luar ruangan. Periksa nama varian sebelum checkout.',
+        products: [],
+      },
+      {
+        heading: 'Cara pakai',
+        text: 'Menurut American Academy of Dermatology, takaran sunscreen untuk wajah minimal 1 sendok teh, kira-kira sepanjang telunjuk dan jari tengah. Oleskan sekitar 15 menit sebelum keluar ruangan, setelah pelembap dan sebelum makeup. Ulangi tiap dua jam saat di luar ruangan, dan segera setelah berenang atau berkeringat.',
+        products: [],
+      },
+      {
+        heading: 'Kekurangannya',
+        text: 'Pertama, soal PDRN. Menurut Dermatology Times, bukti PDRN oles masih sangat awal: baru ada satu studi klinis kecil pada akhir 2025, memakai PDRN nabati khusus yang tidak mewakili kebanyakan produk. Klaim "awet muda" di halaman penjual adalah klaim produsen.\n\nKedua, isi 30 ml itu kecil. Dengan takaran yang cukup tiap pagi, satu tube habis dalam beberapa minggu, jadi kamu lebih sering membeli ulang.\n\nKetiga, kulit sensitif tetap perlu uji tempel. Oleskan sedikit di belakang telinga, tunggu sehari, dan perhatikan gatal, perih, atau kemerahan sebelum memakainya ke seluruh wajah.\n\nTerakhir, beli di toko yang jelas dan cocokkan nomor BPOM di kemasan. Nomor varian Bright-C adalah NA18261701118, terbit 25 April 2026 atas nama PT Eka Jaya Internasional.',
+        products: [],
+      },
+      {
+        heading: 'Kesimpulan',
+        text: 'Pertimbangkan kalau kamu mencari sunscreen SPF 50+ PA++++ berbentuk serum. Lewati kalau alasan utamamu PDRN dan harapan kulit awet muda, karena bukti PDRN oles belum cukup. Lihat varian Acne Care atau Active Pro bila kebutuhanmu kulit berjerawat atau kegiatan luar ruangan yang berkeringat.',
+        products: [],
+      },
+    ],
+  },
 ]
 
 export function getGuide(slug: string): Guide | undefined {

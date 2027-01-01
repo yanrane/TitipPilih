@@ -22,7 +22,7 @@ export function GuideArticle({ guide, steps }: GuideArticleProps) {
       {steps.map((step) => (
         <section key={step.heading} className="mt-10">
           <h2 className="text-xl font-bold text-foreground">{step.heading}</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{step.text}</p>
+          <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">{step.text}</p>
           {step.products.length > 0 && (
             <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {step.products.map((product) => (

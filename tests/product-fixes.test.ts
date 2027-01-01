@@ -80,4 +80,12 @@ assert.deepEqual(
   ['Ceramide Gel'],
 )
 
+// The Hanasui article shows its own product only, never another Hanasui sunscreen.
+const pdrn = 'hanasui-pdrn-bright-c-sunscreen-serum-spf-50-pa-30ml'
+const hanasui = GUIDES.find((g) => g.slug === 'hanasui-pdrn-sunscreen-layak-dibeli')!
+assert.deepEqual(
+  hanasui.build([card('hanasui-lain', 1, 'sunscreen'), card(pdrn, 2, 'sunscreen')]).flatMap((s) => s.products.map((p) => p.slug)),
+  [pdrn],
+)
+
 console.log('product fixes tests passed')
