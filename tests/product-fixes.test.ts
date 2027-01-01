@@ -15,8 +15,8 @@ const row = (slug: string, title: string) => ({
   updatedAt: new Date('2026-05-15'),
 })
 
-assert.equal(Object.keys(PRODUCT_FIXES).length, 41)
-assert.equal(HIDDEN_SLUGS.size, 30)
+assert.equal(Object.keys(PRODUCT_FIXES).length, 57)
+assert.equal(HIDDEN_SLUGS.size, 34)
 // Every entry points at a known product, and nothing is both corrected and hidden.
 for (const slug of [...Object.keys(PRODUCT_FIXES), ...HIDDEN_SLUGS]) assert.ok(specificAffiliateLinks[slug], slug)
 for (const slug of HIDDEN_SLUGS) assert.equal(PRODUCT_FIXES[slug], undefined)
@@ -52,6 +52,10 @@ for (const product of catalog) {
   const { pros, cons } = getProductNotes(product, catalog)
   assert.ok(pros.length > 0 && cons.length > 0, product.title)
 }
+
+// A rinse-off peeling must not get the leave-on serum advice.
+const peel = catalog.find((p) => p.slug === 'glad2glow-aha-bha-pha-peeling')!
+assert.match(getProductNotes({ ...peel, category: 'serum' }, catalog).usage, /bilas dengan air/)
 
 // Sizes in the title count as known, even when there are several.
 const avoskin = catalog.find((p) => p.slug === 'avoskin-miraculous-retinol')!

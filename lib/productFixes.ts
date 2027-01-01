@@ -20,6 +20,8 @@ interface ProductFix {
 
 const PROMO =
   'Harga ini harga promo saat kami cek pada 1 Januari 2027, jadi bisa lebih mahal saat kamu membeli'
+const VOUCHER =
+  'Harga ini sudah memakai voucher toko saat kami cek pada 1 Januari 2027, jadi bisa lebih mahal tanpa voucher'
 
 export const PRODUCT_FIXES: Record<string, ProductFix> = {
   'true-to-skin-bakuchiol-anti-aging-serum': {
@@ -261,6 +263,105 @@ export const PRODUCT_FIXES: Record<string, ProductFix> = {
     title: 'Hada Labo Gokujyun Ultimate Moisturizing Lotion 100ml',
     priceMin: 46_530,
   },
+  'glad2glow-aha-bha-pha-peeling': {
+    was: 'Glad2Glow AHA BHA PHA Intensive Peeling Solution Serum',
+    title: 'Glad2Glow AHA BHA PHA Intensive Peeling Solution 15ml',
+    priceMin: 40_500,
+    note: PROMO,
+  },
+  'cosrx-aloe-soothing-sun-cream-spf50-pa': {
+    was: 'COSRX Aloe Soothing Sun Cream SPF50 PA+++',
+    title: 'COSRX Aloe Soothing Sun Cream SPF50 PA+++ 50ml',
+    priceMin: 203_000,
+  },
+  'cosrx-advanced-snail-92-all-in-one-cream': {
+    was: 'COSRX Advanced Snail 92 All in One Cream',
+    title: 'COSRX Advanced Snail 92 All in One Cream 100ml',
+    priceMin: 213_850,
+    note: PROMO,
+  },
+  'joylab-gotta-matcha-hydrating-cleanser': {
+    was: 'Joylab Gotta Matcha Hydrating Cleanser',
+    title: 'Joylab Gotta Matcha Hydrating Cleanser 100g',
+    priceMin: 116_100,
+    note: PROMO,
+  },
+  'glow-fx-glow-bomb-serum': {
+    was: 'GLOW FX Glow Bomb Serum 20ml — 19% Brightening Power',
+    title: 'GLOW FX Glow Bomb Serum 20ml — 19% Brightening Power',
+    priceMin: 90_000,
+    note: PROMO,
+  },
+  'wardah-crystal-secret-dark-spot-brightening-serum': {
+    was: 'Wardah Crystal Secret Dark Spot Brightening Serum',
+    title: 'Wardah Crystal Secret Dark Spot Brightening Serum',
+    priceMin: 105_225,
+    note: VOUCHER,
+  },
+  'skintific-4d-hyaluronic-acid-barrier-essence-toner': {
+    was: 'SKINTIFIC 4D Hyaluronic Acid Barrier Essence Toner',
+    title: 'SKINTIFIC 4D Hyaluronic Acid Barrier Essence Toner 100ml',
+    priceMin: 124_400,
+    note: PROMO,
+  },
+  'glowfx-serum-bundle': {
+    was: 'GLOWFX Bundle Serum — Glow Bomb + Acne Pure',
+    title: 'GLOWFX Bundle Serum — Glow Bomb + Acne Pure',
+    priceMin: 123_000,
+    note: VOUCHER,
+  },
+  'erha-acneact-acne-moisturizer': {
+    was: 'ERHA AcneAct Acne Moisturizer',
+    title: 'ERHA AcneAct Gentle Acne Moisturizer 30g',
+    priceMin: 103_000,
+    note: VOUCHER,
+  },
+  'somethinc-low-ph-gentle-jelly-cleanser': {
+    was: 'Somethinc Low pH Gentle Jelly Cleanser',
+    title: 'Somethinc Low pH Gentle Jelly Cleanser 100ml / 350ml',
+    priceMin: 91_000,
+    priceMax: 183_300,
+    note: PROMO,
+  },
+  'originote-niacinamide-10-serum': {
+    was: 'The Originote Niacinamide 10% Brightening Serum',
+    title: 'The Originote Niacinamide 10% Brightening Serum 20ml',
+    priceMin: 42_000,
+    priceMax: 118_000,
+    note: `${PROMO}. Toko menjual beberapa pilihan kemasan, jadi cek isi yang kamu pilih`,
+  },
+  'wardah-aloe-vera-gel': {
+    was: 'Wardah Aloe Vera Gel 100ml',
+    title: 'Wardah Aloe Hydramild Multifunction Gel 100ml',
+    priceMin: 41_400,
+    note: VOUCHER,
+  },
+  'nutrishe-intensive-bright-glow-serum': {
+    was: 'Nutrishe Intensive Bright & Glow Serum (Halal)',
+    title: 'Nutrishe Intensive Bright & Glow Serum (Halal) 20ml / 30ml',
+    priceMin: 105_300,
+    priceMax: 138_580,
+    note: PROMO,
+  },
+  'somethinc-calm-down-skinpair-r-cover-cream': {
+    was: 'Somethinc Calm Down Skinpair R-Cover Cream',
+    title: 'Somethinc Calm Down Skinpair R-Cover Cream 25g / 50ml',
+    priceMin: 103_700,
+    priceMax: 159_800,
+    note: `${PROMO}. Toko juga menjual isi ulang 50ml, jadi cek varian yang kamu pilih`,
+  },
+  'biore-uv-aqua-rich-watery-essence-spf50-pa': {
+    was: 'Biore UV Aqua Rich Watery Essence SPF50 PA++++',
+    title: 'Biore UV Aqua Rich Watery Essence SPF50 PA++++',
+    priceMin: 67_500,
+    note: `${PROMO}. Yang dijual adalah kemasan edisi terbatas`,
+  },
+  'skintific-5x-ceramide-serum-sunscreen-spf50-pa': {
+    was: 'SKINTIFIC 5X Ceramide Serum Sunscreen SPF50 PA++++',
+    title: 'SKINTIFIC 5X Ceramide Serum Sunscreen SPF50 PA++++ 50g',
+    priceMin: 86_400,
+    note: PROMO,
+  },
 }
 
 /** Products that cannot be bought at their link, whose link sells something else, or that
@@ -296,6 +397,10 @@ export const HIDDEN_SLUGS = new Set([
   'skintific-10-niacinamide-brightening-serum', // repeats skintific-niacinamide-10-serum
   'whitelab-n10-niacinamide-serum', // repeats whitelab-niacinamide-10-serum
   'azarine-hydrasoothe-sunscreen-gel-spf45-pa', // repeats azarine-hydrasoothe-spf45
+  'wardah-uv-shield-spf30', // product gone
+  'dear-me-beauty-skin-barrier-water-cream', // sold out
+  'facetology-triple-care-sunscreen-spf40-pa', // sold out
+  'nivea-sun-triple-protect-extra-radiance-spf50', // sold out, and it is a body sunscreen
 ])
 
 interface ProductRow {

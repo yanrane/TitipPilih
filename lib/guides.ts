@@ -79,7 +79,7 @@ export const GUIDES: Guide[] = [
     intro:
       'Kulit kering kekurangan minyak dan mudah kehilangan air. Rutinitasnya tidak perlu panjang: bersihkan dengan lembut, tambah air, kunci dengan pelembap, lalu lindungi dengan sunscreen.',
     method:
-      'Untuk tiap langkah, kami menampilkan dua produk termurah di katalog yang nama produknya sesuai kebutuhan langkah itu. Ini bukan hasil uji pakai. Selalu cek daftar bahannya.',
+      'Untuk tiap langkah, kami menampilkan paling banyak dua produk termurah di katalog yang nama produknya sesuai kebutuhan langkah itu. Ini bukan hasil uji pakai. Selalu cek daftar bahannya.',
     build: (catalog) => [
       {
         heading: '1. Pembersih lembut',

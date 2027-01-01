@@ -44,6 +44,12 @@ const NAME_NOTES: Partial<Record<string, string>> = {
     'Nama di katalog kami memuat "Caffeine", tetapi kafein tidak ada di daftar bahan yang kami temukan di INKEEDecoder. Cek daftar bahan di kemasan',
 }
 
+// Rinse-off products for which the general category advice would be wrong.
+const USAGE_FIXES: Partial<Record<string, string>> = {
+  'glad2glow-aha-bha-pha-peeling':
+    'Ini peeling yang harus dibilas, bukan serum harian. Petunjuk di halaman toko: ratakan 3-4 tetes di kulit yang bersih dan kering, diamkan 1 sampai 5 menit, bilas dengan air, lalu pakai pelembap. Gunakan 2-3 kali seminggu, sebaiknya malam hari.',
+}
+
 const INGREDIENTS: ({ pattern: RegExp } & Ingredient)[] = [
   {
     pattern: /niacinamide|nicotinamide/i,
@@ -264,7 +270,7 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
     peerCount,
     pros,
     cons,
-    usage: facts?.usage?.text ?? usage,
+    usage: USAGE_FIXES[product.slug] ?? facts?.usage?.text ?? usage,
     usageSource: facts?.usage?.source,
     checks,
     nameNote,
