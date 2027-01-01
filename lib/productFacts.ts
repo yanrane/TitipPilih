@@ -111,4 +111,15 @@ export const PRODUCT_FACTS: Partial<Record<string, ProductFacts>> = {
       source: { label: 'Nihonmart', url: 'https://nihonmart.id/joylab-gotta-matcha-facial-wash-100ml' },
     },
   },
+  // Added through the admin form; the slug comes from the product name typed there.
+  'hanasui-pdrn-bright-c-sunscreen-serum-spf-50-pa-30ml': {
+    officialName: 'Bright-C Sunscreen Serum',
+    holder: 'Eka Jaya Internasional, PT',
+    bpom: [bpom('NA18261701118', 'MAZA-3583629714')],
+    packs: 'Tube 30 ml sampai 110 ml',
+    ingredients: {
+      list: 'Aqua, Ethylhexyl Methoxycinnamate, Niacinamide, Centella Asiatica Extract, Titanium Dioxide, Butyl Methoxydibenzoylmethane, Neopentyl Glycol Diheptanoate, Propylene Glycol, Phenoxyethanol, Butylene Glycol, Glycerin, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Polyglyceryl-10 Isostearate, Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer, Sodium Acrylate/Sodium Acryloyldimethyl Taurate Copolymer, Biosaccharide gum-1, C15-19 Alkane, Allantoin, Aluminum Hydroxide, Bisabolol, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Octocrylene, Undecylenoyl Xanthan Gum, Triethoxycaprylylsilane, Polyester-7, Tocopheryl Acetate, Disodium EDTA, Ethylhexyl Triazone, Silica, Ethylhexylglycerin, Decyl Glucoside, C13-16 Isoparaffin, Lauryl Glucoside, Methyl Methacrylate Crosspolymer, Heptyl Undecylenate, Lecithin, Ethoxydiglycol, Glyceryl Caprylate, Simethicone, Thermus Thermophillus Ferment, PEG-40 Hydrogenated Castor Oil, Ascorbyl Glucoside, Xanthan Gum, 1,2-Hexanediol, Dioscorea Japonica Root Extract, Hibiscus Sabdariffa Flower Extract, Mentha Haplocalix Extract, Viola Mandshurica Flower Extract, Benzyl Alcohol, Ferulic Acid, Sodium DNA, Pisum Sativum Seed Extract, Chondrus Crispus Extract, Triticum Vulgare Germ Extract, Chenopodium Quinoa Seed Extract, Benzoic Acid, Dehydroacetic Acid, Potassium Sorbate, Sodium Benzoate, Citric Acid',
+      source: { label: 'Watsons Indonesia', url: 'https://www.watsons.co.id/en/hanasui-pdrn-bright-c-sunscreen-serum-30ml/p/BP_78889' },
+    },
+  },
 }

@@ -20,7 +20,7 @@ interface Guide {
 }
 
 const LOCAL_BRANDS =
-  /^(azarine|npure|the originote|dear me beauty|erha|wardah|emina|somethinc|avoskin|whitelab|facetology|true to skin)\b/i
+  /^(azarine|npure|the originote|dear me beauty|erha|wardah|emina|somethinc|avoskin|whitelab|facetology|true to skin|hanasui)\b/i
 
 const byPrice = (a: ProductCardProps, b: ProductCardProps) => a.priceMin - b.priceMin
 

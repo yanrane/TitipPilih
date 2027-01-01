@@ -72,6 +72,12 @@ assert.match(irritants('erha-acneact-witch-hazel-toner') ?? '', /pewangi dan alk
 assert.doesNotMatch(irritants('innisfree-jeju-orchid-eye-cream') ?? '', /alkohol/)
 assert.equal(irritants('isntree-hyaluronic-acid-toner'), undefined)
 
+// PDRN is explained with its limits, and the sourced list does contain it.
+const hanasui = named('hanasui-pdrn-bright-c-sunscreen-serum-spf-50-pa-30ml', 'Hanasui PDRN Bright-C Sunscreen Serum SPF 50+ PA++++ 30ml', 'sunscreen')
+assert.deepEqual(hanasui.ingredients.map((i) => i.name), ['PDRN'])
+assert.ok(hanasui.cons.some((c) => c.includes('PDRN yang dioleskan')))
+assert.match(PRODUCT_FACTS['hanasui-pdrn-bright-c-sunscreen-serum-spf-50-pa-30ml']!.ingredients!.list, /Sodium DNA/)
+
 // Guide: local brands, SPF50, one per brand, cheapest first.
 assert.deepEqual(
   pickLocalSunscreens([

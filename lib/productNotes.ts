@@ -137,6 +137,12 @@ const INGREDIENTS: ({ pattern: RegExp } & Ingredient)[] = [
     caution: 'Kolagen yang dioleskan tidak menambah kolagen di dalam kulit.',
   },
   {
+    pattern: /\bpdrn\b/i,
+    name: 'PDRN',
+    what: 'potongan DNA yang dikenal dari perawatan suntik di klinik, lalu dipakai juga di produk oles.',
+    caution: 'Bukti manfaat PDRN yang dioleskan masih terbatas, jadi jangan jadikan alasan utama membeli.',
+  },
+  {
     pattern: /amino acid/i,
     name: 'Pembersih asam amino',
     what: 'jenis surfaktan yang umumnya lebih lembut daripada sabun biasa.',
