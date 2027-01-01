@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from 'next/server'
+import { getGuide } from '@/lib/guides'
 import { prisma } from '@/lib/prisma'
 import { resolveAffiliateUrl } from '@/lib/specificAffiliateLinks'
 import { appendAffiliateTrackingParams, cleanParam, getClientIp, hashIp } from '@/lib/tracking'
@@ -31,9 +32,9 @@ export async function GET(request: NextRequest, segmentData: { params: Params })
   // affiliate URLs, which can confuse buyers and break commission attribution.
   const affiliateUrl = resolveAffiliateUrl(slug, product)
 
-  // If product not found, redirect to homepage
+  // Guides have no product of their own: old shared links open the guide itself.
   if (!affiliateUrl) {
-    return redirectNoIndex(new URL('/', request.url))
+    return redirectNoIndex(new URL(getGuide(slug) ? `/review/${slug}` : '/', request.url))
   }
 
   const url = new URL(request.url)

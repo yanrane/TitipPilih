@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-export const alt = 'TitipPilih — Rekomendasi Jujur, Berbagi Tulus'
+export const alt = 'TitipPilih: Pilih Skincare dari Kandungan & Harga'
 
 export const size = {
   width: 1200,
@@ -78,7 +78,7 @@ export default function Image() {
               lineHeight: 1.2,
             }}
           >
-            Rekomendasi Jujur,
+            Pilih Skincare dari
           </span>
           <span
             style={{
@@ -90,7 +90,7 @@ export default function Image() {
               lineHeight: 1.2,
             }}
           >
-            Berbagi Tulus
+            Kandungan & Harga
           </span>
         </div>
 
@@ -106,8 +106,8 @@ export default function Image() {
             marginBottom: '36px',
           }}
         >
-          Review produk terpercaya dari kurator Indonesia. Sebagian komisi
-          disumbangkan setiap minggu.
+          Bandingkan serum, sunscreen, moisturizer, dan skincare lain di satu
+          tempat.
         </div>
 
         {/* Feature badges */}
@@ -124,7 +124,7 @@ export default function Image() {
             }}
           >
             <span style={{ color: '#F97316', fontSize: '16px', fontWeight: 600 }}>
-              ✓ Review Jujur dari Kurator Indonesia
+              Ulasan dari data produk
             </span>
           </div>
           <div
@@ -139,7 +139,7 @@ export default function Image() {
             }}
           >
             <span style={{ color: '#14B8A6', fontSize: '16px', fontWeight: 600 }}>
-              💚 Sebagian Komisi untuk Donasi Sosial
+              Link afiliasi ditandai jelas
             </span>
           </div>
         </div>

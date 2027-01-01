@@ -7,10 +7,12 @@ import { DonationTimeline } from '@/components/donasi/DonationTimeline'
 import { DonationProgressBar } from '@/components/donasi/DonationProgressBar'
 import { getDonationStats, getCurrentWeekReport, getDonationTimeline } from '@/lib/db/donations'
 
+export const revalidate = 3600
+
 export const metadata: Metadata = {
   title: 'Transparansi Donasi',
   description:
-    'Laporan transparan penggunaan komisi affiliate TitipPilih untuk membantu warga yang membutuhkan setiap minggu.',
+    'Status dan laporan penyaluran donasi dari komisi afiliasi TitipPilih.',
   keywords: [
     'donasi transparan',
     'laporan donasi',
@@ -24,10 +26,10 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Transparansi Donasi | TitipPilih',
     description:
-      'Laporan transparan penggunaan komisi affiliate TitipPilih untuk membantu warga yang membutuhkan setiap minggu.',
+      'Status dan laporan penyaluran donasi dari komisi afiliasi TitipPilih.',
     url: 'https://titippilih.id/donasi',
     type: 'website',
-    images: [{ url: 'https://titippilih.id/opengraph-image.png', width: 1200, height: 630 }],
+    images: [{ url: 'https://titippilih.id/opengraph-image', width: 1200, height: 630 }],
   },
 }
 
@@ -88,19 +90,17 @@ export default async function DonasiPage() {
           </div>
           <div className="max-w-lg">
             <h1 className="text-2xl font-bold text-foreground mb-3">
-              Laporan Donasi <span className="text-secondary italic">Segera Hadir</span>
+              Belum Ada <span className="text-secondary italic">Laporan Donasi</span>
             </h1>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              TitipPilih baru saja diluncurkan. Laporan donasi mingguan pertama akan
-              dipublikasikan segera setelah komisi affiliate pertama kami diterima.
-              Kami berkomitmen penuh untuk transparansi — setiap rupiah akan dilaporkan
-              secara terbuka di sini.
+              Belum ada donasi yang disalurkan. Laporan pertama akan dipublikasikan di
+              sini setelah komisi afiliasi diterima dan donasinya disalurkan.
             </p>
           </div>
           <div className="bg-card border border-white/10 rounded-xl p-6 max-w-md w-full text-left flex flex-col gap-3">
-            <p className="text-sm font-semibold text-foreground">Yang akan dilaporkan setiap minggu:</p>
+            <p className="text-sm font-semibold text-foreground">Yang akan dilaporkan:</p>
             <ul className="text-sm text-muted-foreground flex flex-col gap-2">
-              <li className="flex items-start gap-2"><span className="text-secondary mt-0.5">✓</span> Total komisi diterima dari semua klik affiliate</li>
+              <li className="flex items-start gap-2"><span className="text-secondary mt-0.5">✓</span> Total komisi diterima dari link afiliasi</li>
               <li className="flex items-start gap-2"><span className="text-secondary mt-0.5">✓</span> Jumlah yang disisihkan (15%) untuk donasi</li>
               <li className="flex items-start gap-2"><span className="text-secondary mt-0.5">✓</span> Identitas penerima (inisial & wilayah — privasi terjaga)</li>
               <li className="flex items-start gap-2"><span className="text-secondary mt-0.5">✓</span> Foto dokumentasi penyerahan</li>

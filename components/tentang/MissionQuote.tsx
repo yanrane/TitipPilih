@@ -18,19 +18,15 @@ export function MissionQuote() {
         <blockquote className="relative bg-card border border-white/10 rounded-2xl px-8 py-8 md:px-12 md:py-10">
           <p className="text-lg md:text-xl text-foreground font-medium leading-relaxed italic mb-6">
             Kami percaya bahwa memberi rekomendasi yang jujur adalah bentuk kasih
-            sayang kepada sesama konsumen. Dan dengan menyisihkan sebagian komisi,
-            kami mengubah setiap pembelian menjadi aksi nyata — kecil, tapi bermakna
-            bagi seseorang yang benar-benar membutuhkan.
+            sayang kepada sesama konsumen. Jujur juga berarti mengatakan apa yang
+            belum kami ketahui.
           </p>
           <footer className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center shrink-0">
               <span className="text-sm font-bold text-primary">TP</span>
             </div>
             <div>
-              <p className="text-sm font-semibold text-foreground">
-                Pendiri TitipPilih
-              </p>
-              <p className="text-xs text-muted-foreground">Jakarta, 2024</p>
+              <p className="text-sm font-semibold text-foreground">Tim TitipPilih</p>
             </div>
           </footer>
         </blockquote>

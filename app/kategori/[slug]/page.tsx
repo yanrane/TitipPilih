@@ -3,38 +3,41 @@ import { KategoriContent } from '@/components/kategori/KategoriContent'
 import { getProductsByCategory } from '@/lib/db/products'
 import type { CategorySlug } from '@/types'
 
-export const dynamic = 'force-dynamic'
 
 const categoryInfo: Record<string, { label: string; description: string }> = {
   serum: {
     label: 'Serum',
-    description: 'Serum skincare terbaik untuk kulit cerah, lembab, dan bebas jerawat. Pilihan terpercaya untuk niacinamide, retinol, dan vitamin C.',
+    description: 'Bandingkan serum niacinamide, retinol, dan vitamin C berdasarkan kandungan dan harga.',
   },
   moisturizer: {
     label: 'Moisturizer',
-    description: 'Pelembab wajah terbaik untuk menjaga hidrasi kulit dan memperkuat skin barrier sepanjang hari.',
+    description: 'Bandingkan pelembap wajah berdasarkan kandungan, seperti ceramide dan centella, dan harganya.',
   },
   sunscreen: {
     label: 'Sunscreen',
-    description: 'Sunscreen terbaik untuk iklim tropis Indonesia — ringan, tidak lengket, dan melindungi kulit dari sinar UV setiap hari.',
+    description: 'Bandingkan sunscreen berdasarkan SPF, PA, dan harganya untuk dipakai setiap hari.',
   },
   cleanser: {
     label: 'Pembersih',
-    description: 'Sabun cuci muka dan pembersih wajah terbaik untuk kulit bersih optimal tanpa merusak skin barrier.',
+    description: 'Bandingkan sabun cuci muka dan pembersih wajah berdasarkan kandungan dan harganya.',
   },
   toner: {
     label: 'Toner',
-    description: 'Toner skincare untuk menyeimbangkan pH kulit, mengecilkan pori, dan mempersiapkan kulit menyerap serum.',
+    description: 'Bandingkan toner melembapkan dan toner eksfoliasi berdasarkan kandungan dan harganya.',
   },
   eyecare: {
     label: 'Perawatan Mata',
-    description: 'Krim mata dan produk perawatan area mata terbaik untuk mengatasi kantung mata, kerutan, dan lingkaran hitam.',
+    description: 'Bandingkan krim dan serum mata berdasarkan kandungan dan harganya.',
   },
   bodycare: {
     label: 'Body Care',
-    description: 'Produk perawatan tubuh terbaik untuk kulit cerah, lembab, dan wangi sepanjang hari.',
+    description: 'Produk perawatan tubuh di katalog kami, lengkap dengan harga dan cara pakainya.',
   },
 }
+
+export const revalidate = 3600
+// Unknown categories are a real 404.
+export const dynamicParams = false
 
 export async function generateStaticParams() {
   return Object.keys(categoryInfo).map((slug) => ({ slug }))
@@ -46,17 +49,13 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const info = categoryInfo[slug]
-  const label = info?.label ?? slug
-  const description =
-    info?.description ?? `Rekomendasi produk ${label} terbaik pilihan kurator TitipPilih.`
+  const { label, description } = categoryInfo[slug]
   return {
     title: `Kategori ${label}`,
     description,
     keywords: [
       `review ${label.toLowerCase()} terbaik`,
       `rekomendasi ${label.toLowerCase()} Indonesia`,
-      `produk ${label.toLowerCase()} pilihan kurator`,
       'TitipPilih',
     ],
     alternates: {
@@ -67,24 +66,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: `https://titippilih.id/kategori/${slug}`,
       type: 'website',
-      images: [{ url: 'https://titippilih.id/opengraph-image.png', width: 1200, height: 630 }],
+      images: [{ url: 'https://titippilih.id/opengraph-image', width: 1200, height: 630 }],
     },
     twitter: {
       card: 'summary_large_image',
       title: `Kategori ${label} | TitipPilih`,
       description,
-      images: ['https://titippilih.id/opengraph-image.png'],
+      images: ['https://titippilih.id/opengraph-image'],
     },
   }
 }
 
 export default async function KategoriPage({ params }: Props) {
   const { slug } = await params
-  const info = categoryInfo[slug]
-  const label = info?.label ?? slug
-  const description =
-    info?.description ??
-    `Rekomendasi produk ${label} terbaik pilihan kurator TitipPilih.`
+  const { label, description } = categoryInfo[slug]
 
   const products = await getProductsByCategory(slug as CategorySlug)
 
@@ -100,7 +95,7 @@ export default async function KategoriPage({ params }: Props) {
         </p>
       </div>
 
-      <KategoriContent slug={slug} products={products} />
+      <KategoriContent products={products} />
     </div>
   )
 }

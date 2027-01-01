@@ -117,7 +117,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         trending,
       },
     })
-    revalidatePath('/')
+    revalidatePath('/', 'layout')
 
     return NextResponse.json(
       {
@@ -155,7 +155,7 @@ export async function DELETE(req: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ ok: false, message: 'Produk tidak ditemukan' }, { status: 404 })
     }
     await prisma.product.delete({ where: { id } })
-    revalidatePath('/')
+    revalidatePath('/', 'layout')
     return NextResponse.json({ ok: true, message: `Produk "${product.title}" berhasil dihapus` })
   } catch (err) {
     console.error('[DELETE /api/products]', err)
@@ -241,7 +241,7 @@ async function updateProduct(product: Product, changes: ProductChanges): Promise
     }),
   ])
   // The homepage is prerendered; category and review pages are already dynamic.
-  revalidatePath('/')
+  revalidatePath('/', 'layout')
   return updated
 }
 

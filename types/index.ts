@@ -11,7 +11,6 @@ export interface ProductCardProps {
   image: string
   title: string
   category: CategorySlug
-  rating: number // 0-10
   priceMin: number
   priceMax?: number
   slug: string
@@ -30,7 +29,6 @@ export interface ProductSidebarProps {
   slug: string
   title: string
   image: string
-  rating: number
   priceMin: number
   priceMax?: number
   affiliateUrl: string
@@ -46,29 +44,10 @@ export interface LaporanDonasi {
   penerima: RecipientCardProps[]
 }
 
-export interface ArticlePreview {
-  slug: string
-  title: string
-  category: CategorySlug
-  image?: string
-  kurator: string
-  estimasiBaca: number
-}
-
 export interface DonationStats {
   totalDonasi: number
   totalPenerima: number
   persentase: number
   terkumpulBulan: number
   targetBulan: number
-}
-
-export interface CuratorData {
-  id?: string
-  name: string
-  role: string
-  bio: string
-  initials: string
-  accentColor: string
-  categories: string[]
 }

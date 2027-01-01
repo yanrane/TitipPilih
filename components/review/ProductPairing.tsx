@@ -62,7 +62,7 @@ export async function ProductPairing({ currentSlug, pairs }: ProductPairingProps
                 href={`/review/${product.slug}`}
                 className="flex-1 rounded-lg border border-border px-3 py-2.5 text-center text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
               >
-                Baca Review
+                Lihat Detail
               </Link>
               <a
                 href={affiliateHref({

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { Menu, Search } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import {
   Sheet,
   SheetContent,
@@ -103,12 +103,6 @@ export function Navbar() {
 
         {/* Desktop right */}
         <div className="hidden md:flex items-center gap-3">
-          <button
-            className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-rose-50"
-            aria-label="Cari produk"
-          >
-            <Search size={18} />
-          </button>
           <Link
             href="/kategori/serum"
             className="inline-flex items-center justify-center bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-semibold px-4 h-8 transition-colors"

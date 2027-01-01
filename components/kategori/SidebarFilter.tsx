@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import {
   Sheet,
@@ -21,15 +21,18 @@ interface FilterPanelProps {
   subKategoriOptions: string[]
   filters: FilterState
   onFilterChange: (f: FilterState) => void
+  maxPrice: number
 }
 
-function FilterPanel({ subKategoriOptions, filters, onFilterChange }: FilterPanelProps) {
+function FilterPanel({ subKategoriOptions, filters, onFilterChange, maxPrice }: FilterPanelProps) {
   const [local, setLocal] = useState<FilterState>(filters)
 
-  // Sync when parent resets from outside (e.g. mobile applies then desktop opens)
-  useEffect(() => {
+  // Re-sync when the other panel (mobile/desktop) applies new filters.
+  const [applied, setApplied] = useState(filters)
+  if (applied !== filters) {
+    setApplied(filters)
     setLocal(filters)
-  }, [filters])
+  }
 
   const toggleSub = (sub: string) =>
     setLocal((prev) => ({
@@ -42,7 +45,7 @@ function FilterPanel({ subKategoriOptions, filters, onFilterChange }: FilterPane
   const handleApply = () => onFilterChange(local)
 
   const handleReset = () => {
-    const reset: FilterState = { subKategori: [], priceMin: 0, priceMax: 50_000_000 }
+    const reset: FilterState = { subKategori: [], priceMin: 0, priceMax: maxPrice }
     setLocal(reset)
     onFilterChange(reset)
   }
@@ -50,9 +53,10 @@ function FilterPanel({ subKategoriOptions, filters, onFilterChange }: FilterPane
   return (
     <div className="flex flex-col gap-6">
       {/* Sub-kategori checkboxes */}
+      {subKategoriOptions.length > 0 && (
       <div>
         <p className="text-xs font-semibold text-foreground uppercase tracking-wider mb-3">
-          Sub-Kategori
+          Kata di nama produk
         </p>
         <div className="flex flex-col gap-2.5">
           {subKategoriOptions.map((sub) => (
@@ -70,6 +74,7 @@ function FilterPanel({ subKategoriOptions, filters, onFilterChange }: FilterPane
           ))}
         </div>
       </div>
+      )}
 
       {/* Price range — two sliders for min and max */}
       <div>
@@ -84,15 +89,16 @@ function FilterPanel({ subKategoriOptions, filters, onFilterChange }: FilterPane
           <div>
             <p className="text-xs text-muted-foreground mb-1">Min</p>
             <input
+              aria-label="Harga minimum"
               type="range"
               min={0}
-              max={50_000_000}
-              step={100_000}
+              max={maxPrice}
+              step={5_000}
               value={local.priceMin}
               onChange={(e) =>
                 setLocal((prev) => ({
                   ...prev,
-                  priceMin: Math.min(Number(e.target.value), prev.priceMax - 100_000),
+                  priceMin: Math.min(Number(e.target.value), prev.priceMax),
                 }))
               }
               className="w-full accent-primary"
@@ -101,15 +107,16 @@ function FilterPanel({ subKategoriOptions, filters, onFilterChange }: FilterPane
           <div>
             <p className="text-xs text-muted-foreground mb-1">Maks</p>
             <input
+              aria-label="Harga maksimum"
               type="range"
               min={0}
-              max={50_000_000}
-              step={100_000}
+              max={maxPrice}
+              step={5_000}
               value={local.priceMax}
               onChange={(e) =>
                 setLocal((prev) => ({
                   ...prev,
-                  priceMax: Math.max(Number(e.target.value), prev.priceMin + 100_000),
+                  priceMax: Math.max(Number(e.target.value), prev.priceMin),
                 }))
               }
               className="w-full accent-primary"
@@ -141,6 +148,7 @@ interface SidebarFilterProps {
   subKategoriOptions: string[]
   filters: FilterState
   onFilterChange: (f: FilterState) => void
+  maxPrice: number
   mobile?: boolean
 }
 
@@ -148,6 +156,7 @@ export function SidebarFilter({
   subKategoriOptions,
   filters,
   onFilterChange,
+  maxPrice,
   mobile,
 }: SidebarFilterProps) {
   const [open, setOpen] = useState(false)
@@ -168,6 +177,7 @@ export function SidebarFilter({
             <FilterPanel
               subKategoriOptions={subKategoriOptions}
               filters={filters}
+              maxPrice={maxPrice}
               onFilterChange={(f) => {
                 onFilterChange(f)
                 setOpen(false)
@@ -187,6 +197,7 @@ export function SidebarFilter({
         subKategoriOptions={subKategoriOptions}
         filters={filters}
         onFilterChange={onFilterChange}
+        maxPrice={maxPrice}
       />
     </div>
   )

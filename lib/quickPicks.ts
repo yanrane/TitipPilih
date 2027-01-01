@@ -2,7 +2,7 @@ import type { CategorySlug } from '@/types'
 
 // Data-driven "Pilih Cepat Sesuai Masalah Kulit" helpers.
 // Every pick is derived from fields that already exist on products (title,
-// category, rating, priceMin) — no invented prices, scores, or claims.
+// category, priceMin, trending) — no invented prices, scores, or claims.
 
 export type SkinConcernId =
   | 'semua'
@@ -17,7 +17,6 @@ export interface QuickPickProduct {
   title: string
   image: string
   category: CategorySlug
-  rating: number
   priceMin: number
   priceMax?: number
   trending?: boolean
@@ -36,7 +35,7 @@ export const SKIN_CONCERNS: SkinConcern[] = [
   {
     id: 'semua',
     label: 'Semua',
-    hint: 'Semua produk pilihan kurator, diurutkan dari skor dan harga.',
+    hint: 'Semua produk di katalog. Produk sorotan lebih dulu, lalu harga terendah.',
   },
   {
     id: 'berminyak-jerawat',
@@ -103,9 +102,8 @@ export interface QuickPickWinner extends QuickPickProduct {
 
 /**
  * Picks up to `limit` (default 3) winners for a concern:
- * 1) highest rating, 2) lowest starting price, 3) next best from another category
- *    when available. Badges are calculated only from the chosen products' own
- *    rating / price / trending flag.
+ * 1) highlighted (trending flag), 2) lowest starting price, 3) next one from another
+ *    category when available. Badges come only from the products' own price / flag.
  */
 export function pickQuickPickWinners(
   products: QuickPickProduct[],
@@ -115,17 +113,15 @@ export function pickQuickPickWinners(
   const candidates = products.filter((product) => matchesConcern(product, concernId))
   if (candidates.length === 0 || limit <= 0) return []
 
-  const byRating = [...candidates].sort(
+  const byHighlight = [...candidates].sort(
     (a, b) =>
-      b.rating - a.rating ||
+      Number(b.trending ?? false) - Number(a.trending ?? false) ||
       a.priceMin - b.priceMin ||
       a.title.localeCompare(b.title),
   )
   const byPrice = [...candidates].sort(
     (a, b) =>
-      a.priceMin - b.priceMin ||
-      b.rating - a.rating ||
-      a.title.localeCompare(b.title),
+      a.priceMin - b.priceMin || a.title.localeCompare(b.title),
   )
 
   const picks: QuickPickProduct[] = []
@@ -135,37 +131,24 @@ export function pickQuickPickWinners(
     picks.push(product)
   }
 
-  add(byRating[0])
+  add(byHighlight[0])
   add(byPrice[0])
 
   // Keep the row useful: prefer a winner from a different category when possible.
-  const differentCategory = byRating.find(
+  const differentCategory = byHighlight.find(
     (product) =>
       !picks.some((pick) => pick.slug === product.slug) &&
       !picks.some((pick) => pick.category === product.category),
   )
   add(differentCategory)
-  add(byRating.find((product) => !picks.some((pick) => pick.slug === product.slug)))
+  add(byHighlight.find((product) => !picks.some((pick) => pick.slug === product.slug)))
 
-  const maxRating = Math.max(...picks.map((pick) => pick.rating))
   const minPrice = Math.min(...picks.map((pick) => pick.priceMin))
 
   return picks.map((pick) => {
     const badges: string[] = []
-    if (pick.rating === maxRating) badges.push('Skor Tertinggi')
     if (pick.priceMin === minPrice) badges.push('Paling Hemat')
-    if (badges.length === 0 && pick.trending) badges.push('Trending')
+    if (pick.trending) badges.push('Sorotan')
     return { ...pick, badges }
   })
-}
-
-/** Extracts the "cocok untuk ..." clause from existing review pros, if present. */
-export function extractCocokUntuk(pros: string[]): string | null {
-  for (const pro of pros) {
-    const match = pro.match(/cocok untuk\s+(.+)/i)
-    if (match?.[1]) {
-      return match[1].replace(/\.$/, '').trim()
-    }
-  }
-  return null
 }

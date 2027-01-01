@@ -37,10 +37,10 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://titippilih.id'),
   title: {
     template: '%s | TitipPilih',
-    default: 'TitipPilih — Review Skincare Jujur, Berbagi Tulus',
+    default: 'TitipPilih: Pilih Skincare dari Kandungan & Harga',
   },
   description:
-    'Review skincare terpercaya dari kurator Indonesia. Serum, moisturizer, sunscreen terlaris — rekomendasi jujur, sebagian komisi untuk donasi.',
+    'Bandingkan serum, moisturizer, sunscreen, dan skincare lain berdasarkan kandungan dan harga. Ulasan dari data produk, dengan link afiliasi yang ditandai jelas.',
   keywords: [
     'review skincare Indonesia',
     'rekomendasi skincare terbaik',
@@ -48,10 +48,8 @@ export const metadata: Metadata = {
     'sunscreen terbaik Indonesia',
     'skincare lokal Indonesia',
     'TitipPilih skincare',
-    'donasi sosial skincare',
     'serum terbaik 2026',
     'skincare murah berkualitas',
-    'review jujur produk kecantikan',
   ],
   alternates: {
     canonical: 'https://titippilih.id',
@@ -66,19 +64,19 @@ export const metadata: Metadata = {
     siteName: 'TitipPilih',
     locale: 'id_ID',
     type: 'website',
-    title: 'TitipPilih — Review Skincare Jujur, Berbagi Tulus',
+    title: 'TitipPilih: Pilih Skincare dari Kandungan & Harga',
     description:
-      'Review skincare terpercaya dari kurator Indonesia. Serum, moisturizer, sunscreen terlaris — rekomendasi jujur, sebagian komisi untuk donasi.',
+      'Bandingkan serum, moisturizer, sunscreen, dan skincare lain berdasarkan kandungan dan harga. Ulasan dari data produk, dengan link afiliasi yang ditandai jelas.',
     url: 'https://titippilih.id',
-    images: [{ url: '/opengraph-image.png', width: 1200, height: 630, alt: 'TitipPilih — Rekomendasi Jujur, Berbagi Tulus' }],
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'TitipPilih: Pilih Skincare dari Kandungan & Harga' }],
   },
   twitter: {
     card: 'summary_large_image',
     site: '@titippilih',
-    title: 'TitipPilih — Review Skincare Jujur, Berbagi Tulus',
+    title: 'TitipPilih: Pilih Skincare dari Kandungan & Harga',
     description:
-      'Review skincare terpercaya dari kurator Indonesia. Rekomendasi jujur, sebagian komisi untuk donasi.',
-    images: ['/opengraph-image.png'],
+      'Bandingkan serum, moisturizer, sunscreen, dan skincare lain berdasarkan kandungan dan harga. Ulasan dari data produk, dengan link afiliasi yang ditandai jelas.',
+    images: ['/opengraph-image'],
   },
 }
 
@@ -96,8 +94,7 @@ const organizationJsonLd = {
         width: 512,
         height: 512,
       },
-      description: 'Website review skincare Indonesia — rekomendasi jujur, sebagian komisi untuk donasi warga kurang mampu.',
-      sameAs: ['https://titippilih.id'],
+      description: 'Katalog pembanding skincare Indonesia berdasarkan kandungan dan harga.',
     },
     {
       '@type': 'WebSite',
@@ -106,14 +103,6 @@ const organizationJsonLd = {
       name: 'TitipPilih',
       publisher: { '@id': 'https://titippilih.id/#organization' },
       inLanguage: 'id-ID',
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: {
-          '@type': 'EntryPoint',
-          urlTemplate: 'https://titippilih.id/kategori/{search_term_string}',
-        },
-        'query-input': 'required name=search_term_string',
-      },
     },
   ],
 }

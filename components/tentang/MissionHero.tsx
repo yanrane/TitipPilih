@@ -13,21 +13,21 @@ export function MissionHero() {
             Jujur &amp; Transparan
           </Badge>
           <h1 className="text-4xl md:text-5xl font-bold text-foreground leading-tight">
-            Bukan sekadar rekomendasi,
+            Pilih skincare
             <br />
-            <span className="text-primary italic">tapi aksi nyata.</span>
+            <span className="text-primary italic">dengan lebih tenang.</span>
           </h1>
         </div>
 
         <p className="text-muted-foreground leading-relaxed max-w-lg">
-          TitipPilih lahir dari keyakinan sederhana: rekomendasi yang jujur adalah
-          bentuk kasih sayang kepada sesama konsumen. Dan dengan menyisihkan sebagian
-          komisi, setiap klik menjadi aksi nyata yang mengubah kehidupan orang lain.
+          TitipPilih membantu kamu membandingkan skincare dari kandungan dan harganya
+          sebelum membeli. Kami juga berencana menyisihkan 15% komisi afiliasi untuk
+          warga yang membutuhkan, setelah komisi benar-benar diterima.
         </p>
 
         <div className="flex flex-wrap gap-3">
           <Link
-            href="/kategori/gadget"
+            href="/kategori/serum"
             className="px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 transition-colors"
           >
             Mulai Menjelajah
@@ -36,7 +36,7 @@ export function MissionHero() {
             href="/donasi"
             className="px-6 py-3 border border-secondary text-secondary font-semibold rounded-lg hover:bg-secondary/10 transition-colors"
           >
-            Lihat Laporan Donasi
+            Status Donasi
           </Link>
         </div>
       </div>
@@ -52,7 +52,7 @@ export function MissionHero() {
                 { emoji: '💚', label: 'Peduli' },
                 { emoji: '📊', label: 'Transparan' },
                 { emoji: '🇮🇩', label: 'Indonesia' },
-                { emoji: '⭐', label: 'Terpercaya' },
+                { emoji: '🔍', label: 'Teliti' },
                 { emoji: '❤️', label: 'Berbagi' },
               ].map((item) => (
                 <div

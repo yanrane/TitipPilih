@@ -19,7 +19,7 @@ export default function DisclosurePage() {
           Tombol seperti <strong className="text-foreground">Beli Sekarang</strong> mengarahkanmu ke marketplace melalui link terukur. Kami mencatat klik secara terbatas untuk memahami performa rekomendasi; data klik tidak sama dengan data pembelian atau komisi yang dibayarkan marketplace.
         </p>
         <p>
-          Skor, harga, dan ketersediaan dapat berubah. Periksa kembali detail produk, kecocokan kulit, serta informasi penjual di marketplace sebelum membeli.
+          Harga dan ketersediaan dapat berubah. Periksa kembali detail produk, kecocokan kulit, serta informasi penjual di marketplace sebelum membeli.
         </p>
         <p>
           Jika ada program donasi, laporan hanya akan ditampilkan setelah dana benar-benar diterima dan disalurkan. Lihat statusnya di <Link className="text-primary underline underline-offset-2" href="/donasi">Transparansi Donasi</Link>.

@@ -13,7 +13,7 @@ export function ProsConsCard({ pros, cons }: ProsConsCardProps) {
         <div className="flex items-center gap-2 mb-4">
           <CheckCircle size={18} className="text-secondary shrink-0" />
           <h3 className="font-bold text-foreground text-sm uppercase tracking-wide">
-            Kelebihan
+            Poin plus
           </h3>
         </div>
         <ul className="flex flex-col gap-3">
@@ -33,7 +33,7 @@ export function ProsConsCard({ pros, cons }: ProsConsCardProps) {
         <div className="flex items-center gap-2 mb-4">
           <XCircle size={18} className="text-red-400 shrink-0" />
           <h3 className="font-bold text-foreground text-sm uppercase tracking-wide">
-            Kekurangan
+            Perlu diperhatikan
           </h3>
         </div>
         <ul className="flex flex-col gap-3">

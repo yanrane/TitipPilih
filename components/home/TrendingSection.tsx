@@ -12,7 +12,7 @@ export function TrendingSection({ products }: TrendingSectionProps) {
     <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold text-foreground">
-          Trending <span className="text-primary">Pekan Ini</span>
+          Produk <span className="text-primary">Sorotan</span>
         </h2>
         <Link
           href="/kategori/serum"

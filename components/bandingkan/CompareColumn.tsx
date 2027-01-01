@@ -4,14 +4,13 @@ import {
   ArrowRight,
   CheckCircle,
   ExternalLink,
-  Star,
   Wallet,
   XCircle,
 } from 'lucide-react'
 import { CategoryBadge } from '@/components/shared/CategoryBadge'
 import { formatRupiah } from '@/lib/utils'
 import { AFFILIATE_REL, affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
-import { extractCocokUntuk, getConcernLabels } from '@/lib/quickPicks'
+import { getConcernLabels } from '@/lib/quickPicks'
 import type { ReviewData } from '@/lib/db/reviews'
 
 const FALLBACK_IMAGE =
@@ -23,17 +22,14 @@ interface CompareColumnProps {
 }
 
 export function CompareColumn({ review, other }: CompareColumnProps) {
-  const higherScore = review.rating > other.rating
   const cheaper = review.priceMin < other.priceMin
 
-  const fromPros = extractCocokUntuk(review.pros)
   const concernLabels = getConcernLabels({
     title: review.title,
     category: review.category,
     priceMin: review.priceMin,
   })
-  const cocokUntuk =
-    fromPros ?? (concernLabels.length > 0 ? concernLabels.join(' · ') : null)
+  const fokusKulit = concernLabels.join(' · ')
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
@@ -53,28 +49,9 @@ export function CompareColumn({ review, other }: CompareColumnProps) {
           <h2 className="text-lg font-bold leading-snug text-foreground">
             {review.title}
           </h2>
-          <p className="text-xs text-muted-foreground">
-            Diulas oleh {review.kurator} · {review.estimasiBaca} menit baca
-          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-border bg-background/60 p-3">
-            <p className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              <Star size={11} className="fill-primary text-primary" />
-              Skor Kurator
-            </p>
-            <p className="mt-1 flex items-baseline gap-1.5 text-xl font-bold text-foreground">
-              {review.rating.toFixed(1)}
-              <span className="text-xs font-medium text-muted-foreground">/10</span>
-            </p>
-            {higherScore && (
-              <span className="mt-1 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                Skor lebih tinggi
-              </span>
-            )}
-          </div>
-
           <div className="rounded-xl border border-border bg-background/60 p-3">
             <p className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               <Wallet size={11} className="text-secondary" />
@@ -94,21 +71,35 @@ export function CompareColumn({ review, other }: CompareColumnProps) {
               </span>
             )}
           </div>
+
+          <div className="rounded-xl border border-border bg-background/60 p-3">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              Isi kemasan
+            </p>
+            <p className="mt-1 text-sm font-bold leading-snug text-foreground">
+              {review.size ?? 'Cek di Shopee'}
+              {review.pricePerUnit && (
+                <span className="block text-xs font-medium text-muted-foreground">
+                  {review.pricePerUnit}
+                </span>
+              )}
+            </p>
+          </div>
         </div>
 
-        {cocokUntuk && (
+        {fokusKulit && (
           <p className="text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">
-              {fromPros ? 'Cocok untuk' : 'Fokus kulit'}:
+              Fokus kulit:
             </span>{' '}
-            {cocokUntuk}
+            {fokusKulit}
           </p>
         )}
 
         <div className="flex flex-col gap-2">
           <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-foreground">
             <CheckCircle size={14} className="text-secondary" />
-            Kelebihan
+            Poin plus
           </h3>
           <ul className="flex flex-col gap-1.5">
             {review.pros.map((pro, index) => (
@@ -123,7 +114,7 @@ export function CompareColumn({ review, other }: CompareColumnProps) {
         <div className="flex flex-col gap-2">
           <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-foreground">
             <XCircle size={14} className="text-red-400" />
-            Kekurangan
+            Perlu diperhatikan
           </h3>
           <ul className="flex flex-col gap-1.5">
             {review.cons.map((con, index) => (
@@ -153,13 +144,13 @@ export function CompareColumn({ review, other }: CompareColumnProps) {
             className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
           >
             <ExternalLink size={15} />
-            Cek Harga Termurah
+            Cek Harga di Shopee
           </a>
           <Link
             href={`/review/${review.slug}`}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
           >
-            Baca review lengkap
+            Baca ulasan lengkap
             <ArrowRight size={14} />
           </Link>
         </div>

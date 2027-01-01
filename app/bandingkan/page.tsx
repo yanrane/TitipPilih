@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, Scale } from 'lucide-react'
 import { CompareColumn } from '@/components/bandingkan/CompareColumn'
-import { findReviewBySlug, getAllReviews } from '@/lib/db/reviews'
-import { isProductAffiliateUrl } from '@/lib/reviewInsights'
+import { getAllReviews } from '@/lib/db/reviews'
 import type { CategorySlug } from '@/types'
 
 export const dynamic = 'force-dynamic'
@@ -11,7 +10,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Bandingkan Skincare (A vs B)',
   description:
-    'Bandingkan dua produk skincare pilihan kurator TitipPilih berdampingan: skor, rentang harga, kelebihan, dan kekurangan.',
+    'Bandingkan dua produk skincare di katalog TitipPilih berdampingan: harga, ukuran, kandungan, dan hal yang perlu diperhatikan.',
   alternates: {
     canonical: 'https://titippilih.id/bandingkan',
   },
@@ -33,18 +32,7 @@ interface Props {
 
 export default async function BandingkanPage({ searchParams }: Props) {
   const { a, b } = await searchParams
-  const allReviews = await getAllReviews()
-  // Catalog products without a written review can still be compared via ?a= / ?b=.
-  const missing = [...new Set([a, b])].filter(
-    (slug): slug is string =>
-      typeof slug === 'string' && !allReviews.some((review) => review.slug === slug),
-  )
-  const extras = (await Promise.all(missing.map(findReviewBySlug))).filter(
-    (review) => review !== null,
-  )
-  const reviews = [...allReviews, ...extras].filter((review) =>
-    isProductAffiliateUrl(review.affiliateUrl),
-  )
+  const reviews = await getAllReviews()
 
   if (reviews.length < 2) {
     return (
@@ -94,8 +82,8 @@ export default async function BandingkanPage({ searchParams }: Props) {
           Bandingkan <span className="text-primary">(A vs B)</span>
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Pilih dua produk untuk melihat skor kurator, rentang harga, kelebihan, dan
-          kekurangan secara berdampingan — semua dari data review yang sama.
+          Pilih dua produk untuk melihat harga, ukuran, dan kandungannya secara
+          berdampingan. Semua dari data katalog, bukan hasil uji pakai.
         </p>
       </header>
 
@@ -148,7 +136,7 @@ export default async function BandingkanPage({ searchParams }: Props) {
       </div>
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        Harga dan skor mengikuti data review TitipPilih dan dapat berubah sewaktu-waktu.
+        Harga mengikuti data katalog TitipPilih dan dapat berubah sewaktu-waktu.
       </p>
     </div>
   )

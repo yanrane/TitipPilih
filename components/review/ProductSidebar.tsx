@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { Star, Heart, ShoppingCart } from 'lucide-react'
+import { Heart, ShoppingCart } from 'lucide-react'
 import { formatRupiah } from '@/lib/utils'
 import { AFFILIATE_REL, affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
 import type { ProductSidebarProps } from '@/types'
@@ -8,15 +8,10 @@ export function ProductSidebar({
   slug: productSlug,
   image,
   title,
-  rating,
   priceMin,
   priceMax,
   placement = 'product_sidebar',
 }: ProductSidebarProps) {
-  const stars = Math.round(rating / 2) // 0–10 → 0–5
-  const ratingColor =
-    rating >= 9 ? 'text-secondary' : rating >= 7 ? 'text-primary' : 'text-yellow-400'
-
   return (
     <div className="bg-card border border-border rounded-2xl overflow-hidden">
       {/* Product image */}
@@ -34,29 +29,6 @@ export function ProductSidebar({
       <div className="p-5 flex flex-col gap-4">
         {/* Title */}
         <h2 className="font-bold text-foreground text-base leading-snug">{title}</h2>
-
-        {/* Rating — large display */}
-        <div className="flex items-center gap-3">
-          <span className={`text-4xl font-bold ${ratingColor} tabular-nums`}>
-            {rating.toFixed(1)}
-          </span>
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-0.5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  size={14}
-                  className={
-                    i < stars
-                      ? 'fill-primary text-primary'
-                      : 'text-muted-foreground'
-                  }
-                />
-              ))}
-            </div>
-            <span className="text-xs text-muted-foreground">Skor kurator /10</span>
-          </div>
-        </div>
 
         {/* Price */}
         <div>

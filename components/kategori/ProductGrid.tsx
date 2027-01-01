@@ -8,17 +8,17 @@ const CTA_POSITION = 3
 function BingungCard() {
   return (
     <Link
-      href="/tentang"
+      href="/bandingkan"
       className="flex flex-col items-center justify-center gap-3 p-6 rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 transition-colors text-center min-h-[220px]"
     >
       <span className="text-4xl select-none">🤔</span>
       <div>
         <h3 className="font-bold text-foreground text-base mb-1">Bingung Pilih Mana?</h3>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Kurator kami siap bantu kamu menemukan produk terbaik sesuai kebutuhan dan budget.
+          Taruh dua produk berdampingan: harga, ukuran, dan kandungannya.
         </p>
       </div>
-      <span className="text-sm font-semibold text-primary">Kenali Kurator kami →</span>
+      <span className="text-sm font-semibold text-primary">Bandingkan produk →</span>
     </Link>
   )
 }
@@ -54,7 +54,7 @@ export function ProductGrid({ products }: ProductGridProps) {
   if (products.length <= CTA_POSITION) items.push({ type: 'cta' })
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
       {items.map((item) => {
         if (item.type === 'cta') {
           return <BingungCard key="cta" />

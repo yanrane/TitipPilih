@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { DonationNoticeBanner } from '@/components/shared/DonationNoticeBanner'
 import { ArticleHeader } from '@/components/review/ArticleHeader'
 import { ArticleBody } from '@/components/review/ArticleBody'
@@ -9,15 +10,19 @@ import { RelatedReviews } from '@/components/review/RelatedReviews'
 import { ProductPairing } from '@/components/review/ProductPairing'
 import { ReviewSummaryCard } from '@/components/review/ReviewSummaryCard'
 import { StickyMobileCta } from '@/components/review/StickyMobileCta'
-import { getReviewBySlug } from '@/lib/db/reviews'
-import { isProductAffiliateUrl } from '@/lib/reviewInsights'
+import { GuideArticle } from '@/components/review/GuideArticle'
+import { getAllProducts } from '@/lib/db/products'
+import { findReviewBySlug } from '@/lib/db/reviews'
+import { getGuide } from '@/lib/guides'
+import { formatRupiah } from '@/lib/utils'
+import type { CategorySlug } from '@/types'
 import { getProductPairing } from '@/lib/productPairings'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 const BASE_URL = 'https://titippilih.id'
 
-const categoryLabels: Record<string, string> = {
+const categoryLabels: Record<CategorySlug, string> = {
   serum: 'Serum',
   moisturizer: 'Moisturizer',
   sunscreen: 'Sunscreen',
@@ -27,20 +32,9 @@ const categoryLabels: Record<string, string> = {
   bodycare: 'Body Care',
 }
 
-const REVIEW_SLUGS = [
-  'azarine-hydrasoothe-spf45',
-  'skintific-barrier-cream',
-  'somethinc-niacinamide-serum',
-  'cetaphil-gentle-cleanser',
-  'scarlett-brightening-serum',
-  'skincare-routine-kulit-kering',
-  'rekomendasi-sunscreen-lokal-2026',
-  'scarlett-shower-scrub',
-  'skintific-5x-ceramide-barrier-moisturizer-gel',
-]
-
-export async function generateStaticParams() {
-  return REVIEW_SLUGS.map((slug) => ({ slug }))
+// Nothing at build time: each page is rendered on first visit, then cached.
+export function generateStaticParams() {
+  return []
 }
 
 function RelatedReviewsSkeleton() {
@@ -67,146 +61,150 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
+function absoluteUrl(path: string): string {
+  return new URL(path, BASE_URL).toString()
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const review = await getReviewBySlug(slug)
-  const description = `Review jujur dan mendalam ${review.title} oleh kurator TitipPilih. Kelebihan, kekurangan, dan rekomendasi pembelian.`
-  const pageTitle = review.title.toLowerCase().startsWith('review ')
-    ? review.title
-    : `Review ${review.title}`
+  const guide = getGuide(slug)
+  const review = guide ? null : await findReviewBySlug(slug)
+  if (!guide && !review) notFound()
+
+  const title = guide?.title ?? `${review!.title}: Harga & Kandungan`
+  const description =
+    guide?.description ??
+    `${review!.title} mulai ${formatRupiah(review!.priceMin)}. Lihat kandungan di nama produk, cara pakai, hal yang perlu dicek, dan alternatif seharga.`
+  const image = absoluteUrl(review?.image ?? '/opengraph-image')
   return {
-    title: pageTitle,
+    title,
     description,
-    keywords: [
-      `review ${review.title}`,
-      `${review.title} terbaik`,
-      `beli ${review.title}`,
-      `${review.category} terbaik Indonesia`,
-      'review jujur TitipPilih',
-    ],
-    alternates: {
-      canonical: `https://titippilih.id/review/${slug}`,
-    },
+    alternates: { canonical: `${BASE_URL}/review/${slug}` },
     openGraph: {
-      title: `${pageTitle} | TitipPilih`,
+      title: `${title} | TitipPilih`,
       description,
-      url: `https://titippilih.id/review/${slug}`,
+      url: `${BASE_URL}/review/${slug}`,
       type: 'article',
-      images: [{ url: 'https://titippilih.id/opengraph-image.png', width: 1200, height: 630 }],
+      images: [{ url: image }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${pageTitle} | TitipPilih`,
+      title: `${title} | TitipPilih`,
       description,
-      images: ['https://titippilih.id/opengraph-image.png'],
+      images: [image],
     },
   }
 }
 
-export default async function ReviewPage({ params }: Props) {
-  const { slug } = await params
-  const review = await getReviewBySlug(slug)
-
-  const categoryLabel = categoryLabels[review.category] ?? review.category
-  const isProductReview = isProductAffiliateUrl(review.affiliateUrl)
-  const pairing = getProductPairing(slug)
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article',
-        '@id': `${BASE_URL}/review/${slug}#article`,
-        headline: `Review ${review.title}`,
-        author: { '@type': 'Person', name: review.kurator },
-        publisher: { '@type': 'Organization', name: 'TitipPilih', url: BASE_URL },
-        datePublished: review.tanggal,
-        url: `${BASE_URL}/review/${slug}`,
-        mainEntityOfPage: `${BASE_URL}/review/${slug}`,
-      },
-      {
-        '@type': 'Product',
-        name: review.title,
-        review: {
-          '@type': 'Review',
-          reviewRating: {
-            '@type': 'Rating',
-            ratingValue: review.rating.toString(),
-            bestRating: '10',
-            worstRating: '0',
-          },
-          author: { '@type': 'Person', name: review.kurator },
-          publisher: { '@type': 'Organization', name: 'TitipPilih' },
-          datePublished: review.tanggal,
-        },
-        offers: {
-          '@type': 'Offer',
-          price: review.priceMin.toString(),
-          priceCurrency: 'IDR',
-          availability: 'https://schema.org/InStock',
-          url: review.affiliateUrl,
-        },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Beranda', item: BASE_URL },
-          { '@type': 'ListItem', position: 2, name: categoryLabel, item: `${BASE_URL}/kategori/${review.category}` },
-          { '@type': 'ListItem', position: 3, name: `Review ${review.title}`, item: `${BASE_URL}/review/${slug}` },
-        ],
-      },
+function breadcrumb(category: CategorySlug, title: string, slug: string) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: BASE_URL },
+      { '@type': 'ListItem', position: 2, name: categoryLabels[category], item: `${BASE_URL}/kategori/${category}` },
+      { '@type': 'ListItem', position: 3, name: title, item: `${BASE_URL}/review/${slug}` },
     ],
   }
+}
+
+function JsonLd({ graph }: { graph: object[] }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c'),
+      }}
+    />
+  )
+}
+
+export default async function ReviewPage({ params }: Props) {
+  const { slug } = await params
+
+  const guide = getGuide(slug)
+  if (guide) {
+    const steps = guide.build(await getAllProducts())
+    return (
+      <>
+        <JsonLd
+          graph={[
+            {
+              '@type': 'ItemList',
+              name: guide.title,
+              itemListElement: steps
+                .flatMap((step) => step.products)
+                .map((product, index) => ({
+                  '@type': 'ListItem',
+                  position: index + 1,
+                  name: product.title,
+                  url: `${BASE_URL}/review/${product.slug}`,
+                })),
+            },
+            breadcrumb(guide.category, guide.title, slug),
+          ]}
+        />
+        <DonationNoticeBanner />
+        <GuideArticle guide={guide} steps={steps} />
+      </>
+    )
+  }
+
+  const review = await findReviewBySlug(slug)
+  if (!review) notFound()
+  const pairing = getProductPairing(slug)
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      {/* No Review/Rating markup: the product has not been tested. */}
+      <JsonLd
+        graph={[
+          {
+            '@type': 'Product',
+            name: review.title,
+            ...(review.image && { image: absoluteUrl(review.image) }),
+            url: `${BASE_URL}/review/${slug}`,
+            offers: {
+              '@type': 'Offer',
+              price: review.priceMin,
+              priceCurrency: 'IDR',
+              url: `${BASE_URL}/review/${slug}`,
+            },
+          },
+          breadcrumb(review.category, review.title, slug),
+        ]}
       />
       <DonationNoticeBanner />
 
       <div
-        className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ${
-          isProductReview ? 'pt-10 pb-28 lg:py-10' : 'py-10'
-        }`}
+        className="mx-auto max-w-7xl px-4 pt-10 pb-28 sm:px-6 lg:px-8 lg:py-10"
       >
-        {/* Article header — breadcrumb, title, kurator, hero image */}
+        {/* Article header — breadcrumb, title, data date, hero image */}
         <ArticleHeader
           title={review.title}
           category={review.category}
-          kurator={review.kurator}
-          tanggal={review.tanggal}
-          estimasiBaca={review.estimasiBaca}
+          updatedAt={review.updatedAt}
           image={review.image}
         />
 
         {/* Ringkasan 30 Detik — quick decision card before the long article body */}
-        {isProductReview && (
-          <div className="mt-8">
+        <div className="mt-8">
             <ReviewSummaryCard
               slug={slug}
               title={review.title}
               category={review.category}
-              rating={review.rating}
               priceMin={review.priceMin}
               priceMax={review.priceMax}
-              pros={review.pros}
               cons={review.cons}
               honestCon={pairing?.honestCon}
               compareHref={pairing && `/bandingkan?a=${slug}&b=${pairing.compareWith}`}
             />
-          </div>
-        )}
+        </div>
 
         {/* 2-column layout: article content (left) + sticky sidebar (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 mt-10">
           {/* Left — main article */}
           <div className="flex flex-col gap-8 min-w-0">
-            <ArticleBody
-              productTitle={review.title}
-              category={review.category}
-            />
+            <ArticleBody review={review} />
 
             <ProsConsCard pros={review.pros} cons={review.cons} />
 
@@ -217,7 +215,7 @@ export default async function ReviewPage({ params }: Props) {
             )}
 
             <Suspense fallback={<RelatedReviewsSkeleton />}>
-              <RelatedReviews currentSlug={slug} category={review.category} />
+              <RelatedReviews review={review} />
             </Suspense>
           </div>
 
@@ -228,8 +226,7 @@ export default async function ReviewPage({ params }: Props) {
                 slug={slug}
                 title={review.title}
                 image={review.image ?? ''}
-                rating={review.rating}
-                priceMin={review.priceMin}
+                  priceMin={review.priceMin}
                 priceMax={review.priceMax}
                 affiliateUrl={review.affiliateUrl}
                 placement="product_sidebar_desktop"
@@ -244,7 +241,6 @@ export default async function ReviewPage({ params }: Props) {
             slug={slug}
             title={review.title}
             image={review.image ?? ''}
-            rating={review.rating}
             priceMin={review.priceMin}
             priceMax={review.priceMax}
             affiliateUrl={review.affiliateUrl}
@@ -254,13 +250,7 @@ export default async function ReviewPage({ params }: Props) {
       </div>
 
       {/* Mobile-only sticky bottom CTA bar */}
-      {isProductReview && (
-        <StickyMobileCta
-          slug={slug}
-          title={review.title}
-          priceMin={review.priceMin}
-        />
-      )}
+      <StickyMobileCta slug={slug} title={review.title} priceMin={review.priceMin} />
     </>
   )
 }

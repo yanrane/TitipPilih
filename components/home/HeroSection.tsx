@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { ExternalLink, Star, ShieldCheck } from 'lucide-react'
+import { ExternalLink, ShieldCheck } from 'lucide-react'
 import { AFFILIATE_REL, affiliateUmamiAttributes } from '@/lib/umami'
 
 export function HeroSection() {
@@ -22,7 +22,7 @@ export function HeroSection() {
 
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
               Skincare{' '}
-              <span className="text-primary italic">Terpercaya</span>
+              <span className="text-primary italic">Sesuai Kebutuhan</span>
               {', '}
               <br className="hidden sm:block" />
               Harga{' '}
@@ -30,7 +30,7 @@ export function HeroSection() {
             </h1>
 
             <p className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-              Jelajahi produk berdasarkan kategori, rentang harga, dan skor yang ditampilkan.
+              Jelajahi produk berdasarkan kategori, kandungan, dan harga.
               Link pembelian dapat memberi TitipPilih komisi afiliasi tanpa menambah harga kamu.
             </p>
 
@@ -39,7 +39,7 @@ export function HeroSection() {
                 href="/kategori/serum"
                 className="px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
               >
-                Lihat Review Skincare
+                Jelajahi Skincare
               </Link>
               <Link
                 href="/disclosure"
@@ -60,7 +60,7 @@ export function HeroSection() {
                 <Link
                   href="/review/azarine-hydrasoothe-spf45"
                   className="block group"
-                  aria-label="Baca review Azarine Hydrasoothe SPF45"
+                  aria-label="Lihat detail Azarine Hydrasoothe SPF45"
                 >
                 <div className="relative w-full aspect-video bg-gradient-to-br from-rose-50 to-orange-50">
                   <Image
@@ -72,7 +72,7 @@ export function HeroSection() {
                     priority
                   />
                   <span className="absolute top-3 left-3 px-2.5 py-1 bg-primary text-white text-xs font-semibold rounded-full shadow-sm">
-                    🔥 Terlaris
+                    Sorotan
                   </span>
                 </div>
 
@@ -83,18 +83,6 @@ export function HeroSection() {
                       <h3 className="font-bold text-foreground text-base leading-snug group-hover:text-primary transition-colors">
                         Azarine Hydrasoothe SPF45 PA++++
                       </h3>
-                    </div>
-                    <div className="flex flex-col items-end shrink-0">
-                      <span className="text-2xl font-bold text-secondary">9.4</span>
-                      <div className="flex items-center gap-0.5">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            size={10}
-                            className="fill-primary text-primary"
-                          />
-                        ))}
-                      </div>
                     </div>
                   </div>
 

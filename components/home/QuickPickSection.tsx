@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ExternalLink, Sparkles, Star } from 'lucide-react'
+import { ExternalLink, Sparkles } from 'lucide-react'
 import { CategoryBadge } from '@/components/shared/CategoryBadge'
 import { formatRupiah } from '@/lib/utils'
 import { AFFILIATE_REL, affiliateHref, affiliateUmamiAttributes } from '@/lib/umami'
@@ -60,8 +60,8 @@ export function QuickPickSection({ products }: QuickPickSectionProps) {
           </span>
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Pilih keluhan utama kulitmu — langsung lihat 2–3 rekomendasi dari data
-          produk dan skor kurator.
+          Pilih keluhan utama kulitmu — langsung lihat 2–3 pilihan dari nama
+          produk, kategori, dan harganya.
         </p>
       </div>
 
@@ -114,7 +114,7 @@ export function QuickPickSection({ products }: QuickPickSectionProps) {
                       className={`rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm ${
                         badge === 'Paling Hemat'
                           ? 'bg-secondary text-secondary-foreground'
-                          : badge === 'Trending'
+                          : badge === 'Sorotan'
                             ? 'bg-white/95 text-primary'
                             : 'bg-primary text-primary-foreground'
                       }`}
@@ -132,14 +132,6 @@ export function QuickPickSection({ products }: QuickPickSectionProps) {
                 {winner.title}
               </h3>
 
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Star size={12} className="fill-primary text-primary" />
-                <span className="font-semibold text-foreground">
-                  {winner.rating.toFixed(1)}
-                </span>
-                <span>/10</span>
-              </div>
-
               <p className="text-sm font-semibold text-foreground">
                 Mulai{' '}
                 <span className="text-primary">{formatRupiah(winner.priceMin)}</span>
@@ -156,7 +148,7 @@ export function QuickPickSection({ products }: QuickPickSectionProps) {
                   href={`/review/${winner.slug}`}
                   className="flex-1 rounded-lg border border-border px-3 py-2 text-center text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                 >
-                  Baca Review
+                  Lihat Detail
                 </Link>
                 <a
                   href={affiliateHref({
