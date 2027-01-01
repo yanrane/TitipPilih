@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { pickLocalSunscreens } from '../lib/guides'
+import { PRODUCT_FACTS } from '../lib/productFacts'
 import { getProductNotes } from '../lib/productNotes'
 import type { CategorySlug, ProductCardProps } from '../types'
 
@@ -39,6 +40,38 @@ for (const product of catalog) {
   assert.ok(pros.length > 0 && cons.length > 0)
   assert.doesNotMatch([...pros, ...cons, usage, ...checks].join('. '), /kami (uji|pakai|coba)|dua minggu|breakout/i)
 }
+
+// Sourced products: a name may not promise an ingredient that the sourced list lacks.
+const named = (slug: string, title: string, category: CategorySlug) =>
+  getProductNotes({ ...p(title, category, 50_000), slug }, [])
+const INCI: Record<string, RegExp> = {
+  'Aloe vera': /aloe/i,
+  'Hyaluronic acid': /hyaluron/i,
+  'Witch hazel': /hamamelis/i,
+}
+for (const [slug, title, category] of [
+  ['cosrx-aloe-soothing-sun-cream-spf50-pa', 'COSRX Aloe Soothing Sun Cream SPF50 PA+++', 'sunscreen'],
+  ['erha-acneact-witch-hazel-toner', 'ERHA AcneAct Witch Hazel Toner', 'toner'],
+  ['isntree-hyaluronic-acid-toner', 'Isntree Hyaluronic Acid Toner', 'toner'],
+] as const) {
+  const { ingredients } = named(slug, title, category)
+  assert.equal(ingredients.length, 1)
+  assert.match(PRODUCT_FACTS[slug]!.ingredients!.list, INCI[ingredients[0].name])
+}
+const garnier = named('garnier-sakura-glow-hyaluron-face-wash', 'Garnier Sakura Glow Hyaluron Face Wash', 'cleanser')
+const joylab = named('joylab-eye-on-diet-caffeine-eye-cream', 'Joylab Eye on Diet Caffeine Eye Cream', 'eyecare')
+// The photo shows another Garnier product, so its facts must stay out.
+assert.equal(PRODUCT_FACTS['garnier-sakura-glow-hyaluron-face-wash'], undefined)
+for (const { ingredients, pros, cons } of [garnier, joylab]) {
+  assert.equal(ingredients.length, 0)
+  assert.doesNotMatch(pros.join(' '), /hyaluron|kafein/i)
+  assert.match(cons[0], /^Nama di katalog kami memuat/)
+}
+// "Cetearyl Alcohol" is not drying alcohol; plain "Alcohol" and "Ethanol" are.
+const irritants = (slug: string) => named(slug, 'X', 'toner').cons.find((c) => c.includes('mencantumkan'))
+assert.match(irritants('erha-acneact-witch-hazel-toner') ?? '', /pewangi dan alkohol/)
+assert.doesNotMatch(irritants('innisfree-jeju-orchid-eye-cream') ?? '', /alkohol/)
+assert.equal(irritants('isntree-hyaluronic-acid-toner'), undefined)
 
 // Guide: local brands, SPF50, one per brand, cheapest first.
 assert.deepEqual(

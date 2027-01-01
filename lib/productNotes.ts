@@ -1,8 +1,9 @@
+import { PRODUCT_FACTS, type Source } from '@/lib/productFacts'
 import { formatRupiah } from '@/lib/utils'
 import type { CategorySlug } from '@/types'
 
-// Every sentence on a product page comes from here. Inputs are catalog fields only
-// (title, category, price). TitipPilih has not used these products, so nothing in this
+// Pros, cons and advice on a product page come from here. Inputs are catalog fields
+// (title, category, price) plus the sourced entries in productFacts.ts. TitipPilih has not used these products, so nothing in this
 // file may describe texture, scent, results, or a personal experience.
 
 interface NoteProduct {
@@ -29,7 +30,18 @@ export interface ProductNotes {
   pros: string[]
   cons: string[]
   usage: string
+  /** Set when the usage text comes from the brand or a shop, not from general advice. */
+  usageSource?: Source
   checks: string[]
+  /** Set when the product name promises an ingredient that our sources do not confirm. */
+  nameNote?: string
+}
+
+const NAME_NOTES: Partial<Record<string, string>> = {
+  'joylab-eye-on-diet-caffeine-eye-cream':
+    'Nama di katalog kami memuat "Caffeine", tetapi kafein tidak ada di daftar bahan yang kami temukan di INKEEDecoder. Cek daftar bahan di kemasan',
+  'garnier-sakura-glow-hyaluron-face-wash':
+    'Nama di katalog kami memuat "Hyaluron", tetapi kemasan di foto bertuliskan "Ceramide Super Whip". Pastikan variannya di halaman Shopee sebelum membeli',
 }
 
 const INGREDIENTS: ({ pattern: RegExp } & Ingredient)[] = [
@@ -169,9 +181,13 @@ export function getCategoryNoun(category: CategorySlug): string {
 export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): ProductNotes {
   const { title, priceMin } = product
   const { noun, usage, checks } = CATEGORY[product.category]
-  const ingredients = INGREDIENTS.filter((item) => item.pattern.test(title)).map(
-    ({ name, what, caution }) => ({ name, what, caution }),
-  )
+  const facts = PRODUCT_FACTS[product.slug]
+  const nameNote = NAME_NOTES[product.slug]
+  const ingredients = nameNote
+    ? []
+    : INGREDIENTS.filter((item) => item.pattern.test(title)).map(
+        ({ name, what, caution }) => ({ name, what, caution }),
+      )
 
   const prices = [
     priceMin,
@@ -190,7 +206,7 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
     single && `${formatRupiah(Math.round(priceMin / Number(single[1])))} per ${single[2].toLowerCase()}`
 
   const pros: string[] = []
-  const cons: string[] = []
+  const cons: string[] = nameNote ? [nameNote] : []
 
   const spf = title.match(/SPF\s?(\d+)/i)
   const pa = title.match(/PA(\++)/)
@@ -213,6 +229,14 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
     pros.push(`Nama produk mencantumkan ${item.name}, ${item.what.replace(/\.$/, '')}`)
     if (item.caution) cons.push(item.caution)
   }
+  const listed = facts?.ingredients?.list.split(', ') ?? []
+  const irritants = [
+    listed.some((item) => /fragrance|parfum/i.test(item)) && 'pewangi',
+    listed.some((item) => /^(alcohol|ethanol)$/i.test(item)) && 'alkohol',
+  ].filter(Boolean)
+  if (irritants.length > 0) {
+    cons.push(`Daftar bahannya mencantumkan ${irritants.join(' dan ')}. Perhatikan bila kulitmu sensitif`)
+  }
   if (/botox/i.test(title)) {
     cons.push('Klaim "botox effect" adalah istilah pemasaran. Produk oles tidak bekerja seperti suntikan botox')
   }
@@ -226,10 +250,22 @@ export function getProductNotes(product: NoteProduct, catalog: NoteProduct[]): P
     else cons.push(position)
   }
   if (!size && !isBundle) cons.push('Isi kemasan belum tercatat di katalog kami. Cek ukurannya sebelum membandingkan harga')
-  if (ingredients.length === 0 && !spf) {
+  if (ingredients.length === 0 && !spf && !nameNote && !facts) {
     cons.push('Nama produk tidak menyebut bahan aktif. Baca daftar bahan di halaman penjual')
   }
   if (pros.length === 0) pros.push('Daftar bahan dan ulasan pembeli bisa kamu cek dulu di halaman produk Shopee')
 
-  return { ingredients, size, pricePerUnit, priceRank, peerCount, pros, cons, usage, checks }
+  return {
+    ingredients,
+    size,
+    pricePerUnit,
+    priceRank,
+    peerCount,
+    pros,
+    cons,
+    usage: facts?.usage?.text ?? usage,
+    usageSource: facts?.usage?.source,
+    checks,
+    nameNote,
+  }
 }

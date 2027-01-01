@@ -13,7 +13,7 @@ const SUB_KATEGORI: Record<string, RegExp> = {
   Retinol: /retinol/i,
   'AHA/BHA/PHA': /\b(aha|bha|pha)\b/i,
   Ceramide: /ceramide|cera-/i,
-  'Hyaluronic Acid': /hyaluron/i,
+  'Hyaluronic Acid': /hyaluronic/i,
   'Centella / Cica': /centella|cica\b/i,
   Mugwort: /mugwort|cera-mug/i,
   Brightening: /bright|glow|lightening|whitening/i,
