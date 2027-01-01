@@ -1,5 +1,6 @@
 import type { Source } from '@/lib/productFacts'
 import { BUNDLE, packOf } from '@/lib/productNotes'
+import { formatRupiah } from '@/lib/utils'
 import type { CategorySlug, ProductCardProps } from '@/types'
 
 // Editorial guides live at /review/[slug] next to product pages (their URLs are indexed).
@@ -69,6 +70,14 @@ const niacinamidePercent = (title: string) =>
 export const pickNiacinamideSerums = (catalog: ProductCardProps[]) =>
   catalog.filter((p) => p.category === 'serum' && !BUNDLE.test(p.title) && niacinamidePercent(p.title))
 
+const toRow = (p: ProductCardProps, note: string): ComparisonRow => ({
+  slug: p.slug,
+  title: p.title,
+  priceMin: p.priceMin,
+  ...packOf(p),
+  note,
+})
+
 /** Cheapest per ml or gram first; products without one clear size go last. */
 export function compareRows(
   products: ProductCardProps[],
@@ -80,7 +89,7 @@ export function compareRows(
   }
   return [...products]
     .sort((a, b) => unitPrice(a) - unitPrice(b) || byPrice(a, b))
-    .map((p) => ({ slug: p.slug, title: p.title, priceMin: p.priceMin, ...packOf(p), note: note(p) }))
+    .map((p) => toRow(p, note(p)))
 }
 
 // What each pack in our product photo says. Ingredient lists online are often for an older formula.
@@ -117,6 +126,33 @@ function pickLabelled(catalog: ProductCardProps[], labels: Partial<Record<string
   const products = catalog.filter((p) => labels[p.slug])
   const rows = compareRows(products, (p) => labels[p.slug] ?? '')
   return { rows, products: rows.flatMap(({ slug }) => products.find((p) => p.slug === slug) ?? []) }
+}
+
+const OILY_SUNSCREEN_LABEL: Partial<Record<string, string>> = {
+  'azarine-hydrasoothe-spf45': 'Gel',
+  'skin-aqua-uv-moisture-gel-spf30-pa': 'Gel, untuk kulit normal sampai berminyak',
+  'hanasui-pdrn-bright-c-sunscreen-serum-spf-50-pa-30ml': 'Serum',
+  'wardah-uv-shield-aqua-fresh-essence-spf50-pa': 'Serum',
+  'skintific-5x-ceramide-serum-sunscreen-spf50-pa': 'Serum',
+  'npure-cica-beat-the-sun-moisturizer': 'Matte (pilih varian Matte)',
+  'biore-uv-aqua-rich-watery-essence-spf50-pa': 'Watery essence',
+  'skintific-mineral-spf50': 'Untuk kulit berjerawat',
+}
+
+/** One three-step routine with its total. Left out when a product has gone, so no total is ever short. */
+export function routine(
+  catalog: ProductCardProps[],
+  heading: string,
+  text: string,
+  slugs: { Pembersih: string; Pelembap: string; Sunscreen: string },
+): GuideStep[] {
+  const rows = Object.entries(slugs).flatMap(([label, slug]) => {
+    const product = catalog.find((p) => p.slug === slug)
+    return product ? [toRow(product, label)] : []
+  })
+  if (rows.length < 3) return []
+  const total = formatRupiah(rows.reduce((sum, row) => sum + row.priceMin, 0))
+  return [{ heading, text: `Total harga mulai: ${total}.\n\n${text}`, products: [], table: { label: 'Langkah', rows } }]
 }
 
 const bpomSearch = (name: string): Source => ({
@@ -232,7 +268,7 @@ export const GUIDES: Guide[] = [
       },
       {
         heading: 'Kekurangannya',
-        text: 'Pertama, soal PDRN. Menurut Dermatology Times, bukti PDRN oles masih sangat awal: baru ada satu studi klinis kecil pada akhir 2025, memakai PDRN nabati khusus yang tidak mewakili kebanyakan produk. Klaim "awet muda" di halaman penjual adalah klaim produsen.\n\nKedua, isi 30 ml itu kecil. Dengan takaran yang cukup tiap pagi, satu tube habis dalam beberapa minggu, jadi kamu lebih sering membeli ulang.\n\nKetiga, kulit sensitif tetap perlu uji tempel. Oleskan sedikit di belakang telinga, tunggu sehari, dan perhatikan gatal, perih, atau kemerahan sebelum memakainya ke seluruh wajah.\n\nTerakhir, beli di toko yang jelas dan cocokkan nomor BPOM di kemasan. Nomor varian Bright-C adalah NA18261701118, terbit 25 April 2026 atas nama PT Eka Jaya Internasional.',
+        text: 'Pertama, soal PDRN. Menurut Dermatology Times, bukti PDRN oles masih sangat awal: baru ada satu studi klinis kecil pada akhir 2025, memakai PDRN nabati khusus yang tidak mewakili kebanyakan produk. Klaim "awet muda" di halaman penjual adalah klaim produsen.\n\nKedua, isi 30 ml itu kecil. Dengan takaran 1 sendok teh (5 ml) untuk wajah, satu tube hanya cukup untuk sekitar 6 kali pakai, jadi kamu lebih sering membeli ulang.\n\nKetiga, kulit sensitif tetap perlu uji tempel. Oleskan sedikit di belakang telinga, tunggu sehari, dan perhatikan gatal, perih, atau kemerahan sebelum memakainya ke seluruh wajah.\n\nTerakhir, beli di toko yang jelas dan cocokkan nomor BPOM di kemasan. Nomor varian Bright-C adalah NA18261701118, terbit 25 April 2026 atas nama PT Eka Jaya Internasional.',
         products: [],
       },
       {
@@ -483,6 +519,145 @@ export const GUIDES: Guide[] = [
         },
       ]
     },
+  },
+  {
+    slug: 'sunscreen-kulit-berminyak',
+    title: 'Sunscreen untuk Kulit Berminyak: Gel, Serum, atau Matte?',
+    description:
+      'Cara memilih sunscreen untuk kulit berminyak, plus perbandingan bentuk dan harga Azarine, Skin Aqua, Hanasui, Wardah, NPURE, Biore, dan Skintific.',
+    category: 'sunscreen',
+    intro:
+      'Kulit berminyak sering jadi alasan melewatkan sunscreen: takut lengket, mengilap, atau memicu jerawat. Padahal yang perlu diganti biasanya bentuknya, bukan kebiasaannya. Gel, serum, dan matte punya kelebihan yang berbeda.',
+    method:
+      'Kami memilih sunscreen satuan di katalog dengan SPF30 atau lebih yang berbentuk gel, serum, essence, atau matte, atau yang kemasannya ditujukan untuk kulit berjerawat. Urutannya dari harga satuan terendah. Ini bukan peringkat kualitas, dan kami belum menguji produknya. Sumber dicek 1 Januari 2027.',
+    sources: [
+      { label: 'American Academy of Dermatology: memilih bentuk sunscreen', url: 'https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-select-sunscreen' },
+      { label: 'American Academy of Dermatology: sunscreen menurut jenis kulit', url: 'https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/choosing-right-sunscreen' },
+      { label: 'American Academy of Dermatology: merawat kulit berminyak', url: 'https://www.aad.org/public/everyday-care/skin-care-basics/dry/oily-skin' },
+      { label: 'American Academy of Dermatology: cara memakai sunscreen', url: 'https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen' },
+      { label: 'Watsons Indonesia: Azarine Hydrasoothe', url: 'https://www.watsons.co.id/id/azarine-azarine-hydrasoothe-sunscreen-gel-spf45-pa-50ml/p/BP_36163' },
+      bpomSearch('UV Moisture Gel'),
+      bpomSearch('Cica Beat The Sun Matte'),
+      bpomSearch('Aqua Rich Watery Essence'),
+      bpomSearch('Aqua Light Daily Sunscreen'),
+      inci('Skin Aqua', 'skin-aqua-uv-moisture-gel-spf50-pa-2023'),
+      inci('Hanasui', 'hanasui-pdrn-bright-c-sunscreen-serum-spf-50-pa'),
+      inci('Wardah', 'wardah-uv-shield-aqua-fresh-sunscreen-serum-spf-50-pa'),
+      inci('NPURE Matte', 'npure-cica-beat-the-sun-matte'),
+      inci('Biore', 'biore-aqua-rich-watery-essence-2025'),
+      inci('Skintific 5X Ceramide', 'skintific-5x-ceramide-serum-sunscreen-spf-50-pa'),
+      inci('Skintific Aqua Light', 'skintific-aqua-light-daily-sunscreen-spf-35-pa'),
+    ],
+    build: (catalog) => {
+      const { rows, products } = pickLabelled(catalog, OILY_SUNSCREEN_LABEL)
+      return [
+        {
+          heading: 'Jawaban singkat',
+          text: 'Mulai dari gel. American Academy of Dermatology menyebut gel cocok untuk wajah berminyak dan kulit yang mudah berjerawat, sedangkan krim lebih pas untuk kulit kering.\n\nSerum dan matte tidak dibahas khusus di sana. Nama "serum" biasanya menandakan tekstur yang lebih cair, dan "matte" berarti hasil akhir yang tidak mengilap. Keduanya klaim merek, bukan jaminan kulit bebas minyak.',
+          products: [],
+        },
+        {
+          heading: 'Tabel perbandingan',
+          text: 'Harga satuan dihitung dari harga mulai di katalog dibagi isi di nama produk. Bila isinya tidak tertulis di nama produk, kami tidak menebaknya.',
+          products: [],
+          table: { label: 'Bentuk di kemasan', rows },
+        },
+        {
+          heading: 'Yang dicari di label',
+          text: 'Pertama, SPF30 atau lebih dan perlindungan UVA. Di kemasan yang dijual di sini, perlindungan UVA ditandai dengan PA. Kedua, tulisan non-comedogenic, artinya dibuat supaya tidak menyumbat pori. Ketiga, tahan air bila kamu banyak berkeringat.\n\nUntuk kulit berminyak yang mudah berjerawat, American Academy of Dermatology juga menyarankan filter zinc oxide dan titanium dioxide, tanpa pewangi dan minyak. Dari daftar bahan yang kami temukan, tidak ada produk di tabel ini yang hanya memakai dua filter itu.',
+          products: [],
+        },
+        {
+          heading: 'Catatan tiap produk',
+          text: 'Azarine Hydrasoothe: daftar bahannya tidak mencantumkan pewangi atau alkohol. SPF45, masih di atas batas SPF30.\n\nSkin Aqua UV Moisture Gel: kemasannya menulis untuk kulit normal sampai berminyak, non-comedogenic, tanpa tambahan pewangi, pewarna, dan alkohol. Nama di tabel tidak memuat PA, tetapi kemasannya mencantumkan PA++++.\n\nHanasui PDRN Bright-C: memuat niacinamide, dan filternya campuran kimia dengan titanium dioxide. Isinya hanya 30 ml.\n\nWardah UV Shield Serum: daftar bahan dari tahun 2024 mencantumkan pewangi. Foto di toko menampilkan varian Skin Boost DNA dengan ceramide, sedangkan nama produknya Collagen Peptide. Cocokkan varian sebelum membayar.\n\nNPURE Cica Beat The Sun: toko menjual varian Matte dan Glow. Untuk kulit berminyak, pilih Matte. Daftar bahan dari tahun 2024 tidak mencantumkan pewangi.\n\nBiore Aqua Rich: daftar bahan versi 2025 menempatkan alkohol (ethanol) di urutan ketiga dan mencantumkan pewangi. Kulit sensitif bisa terasa perih. Ada beberapa versi kemasan di BPOM.\n\nSkintific 5X Ceramide: daftar bahan dari tahun 2022 memuat beberapa ceramide, tanpa pewangi.\n\nSkintific Aqua Light: kemasannya menulis untuk kulit berjerawat. SPF35 PA+++, sedikit lebih rendah daripada yang lain di tabel.',
+          products: [],
+        },
+        {
+          heading: 'Pakai cukup, jangan ditipiskan',
+          text: 'Takaran untuk wajah minimal 1 sendok teh, kira-kira sepanjang telunjuk dan jari tengah. Oleskan sekitar 15 menit sebelum keluar, lalu ulangi tiap dua jam saat di luar ruangan dan setelah berkeringat.\n\nSatu sendok teh sama dengan 5 ml. Artinya, tube 50 ml cukup untuk sekitar 10 kali pakai. Jadi harga per ml lebih penting daripada harga per tube.',
+          products: [],
+        },
+        {
+          heading: 'Kalau wajah tetap mengilap',
+          text: 'Cuci muka paling banyak dua kali sehari dan setelah berkeringat, dengan pembersih lembut. Pembersih yang terlalu keras justru bisa memicu minyak. Pelembap tetap perlu, pilih yang bertuliskan oil-free atau non-comedogenic.\n\nDi siang hari, tekan kertas minyak ke wajah tanpa digosok, lalu oleskan ulang sunscreen.',
+          products: [],
+        },
+        {
+          heading: 'Jadi, pilih yang mana?',
+          text: 'Baru mulai: pilih gel. Ingin hasil tidak mengilap: coba varian matte. Mudah perih atau berjerawat: hindari yang mencantumkan alkohol dan pewangi. Coba dulu di area kecil selama beberapa hari.\n\nBuka halaman tiap produk untuk harga terbaru dan hal yang perlu dicek sebelum membeli.',
+          products,
+        },
+      ]
+    },
+  },
+  {
+    slug: 'rangkaian-skincare-hemat',
+    title: 'Rangkaian Skincare Hemat 3 Langkah, Lengkap dengan Totalnya',
+    description:
+      'Tiga rangkaian skincare hemat dari katalog TitipPilih: paling murah, kulit berminyak, dan kulit kering. Masing-masing tiga langkah dengan total harganya.',
+    category: 'moisturizer',
+    intro:
+      'Skincare tidak harus tujuh langkah. American Academy of Dermatology menyarankan tiga hal saja untuk menghemat: bersihkan, lembapkan, lindungi dari matahari. Memakai terlalu banyak produk malah bisa menambah biaya dan iritasi.',
+    method:
+      'Rangkaian pertama memakai produk satuan termurah di katalog untuk tiap langkah, dengan sunscreen minimal SPF30. Dua lainnya kami pilih dari tulisan di kemasan dan daftar bahan, dengan harga yang masih terjangkau. Totalnya dihitung dari harga mulai di katalog, belum termasuk ongkir. Kami belum menguji produknya. Sumber dicek 1 Januari 2027.',
+    sources: [
+      { label: 'American Academy of Dermatology: skincare dengan anggaran terbatas', url: 'https://www.aad.org/public/everyday-care/skin-care-basics/care/skin-care-budget' },
+      { label: 'American Academy of Dermatology: cara memakai sunscreen', url: 'https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen' },
+      bpomSearch('Ceramella Sunscreen'),
+      inci('Emina krim', 'emina-bring-stuff-for-acne-prone-skin-moisturizing-cream'),
+      inci('Azarine sabun muka', 'azarine-acne-gentle-cleansing-foam'),
+      inci('Wardah Aloe', 'wardah-nature-daily-aloe-vera-multifunction-gel'),
+      inci('Hada Labo sabun muka', 'hada-labo-gokujyun-ultimate-moisturizing-face-wash'),
+      inci('Hada Labo Milk', 'hada-labo-gokujyun-ultimate-moisturizing-milk-2'),
+      inci('The Originote', 'the-originote-ceramella-sunscreen-spf-50-pa-3d-ceramide-vitamin-c-tremella'),
+    ],
+    build: (catalog) => [
+      ...routine(
+        catalog,
+        'Rangkaian paling murah',
+        'Cocok untuk mencoba kebiasaan tiga langkah dulu. Isi krimnya hanya 20 ml, jadi murah di awal tetapi cepat habis. Kemasan krimnya ditujukan untuk kulit yang mudah berjerawat, dan daftar bahan dari tahun 2021 mencantumkan pewangi.\n\nKrim itu juga memuat SPF15, tetapi tidak cukup untuk menggantikan sunscreen.',
+        {
+          Pembersih: 'emina-bright-stuff-face-wash',
+          Pelembap: 'emina-bright-stuff-cream',
+          Sunscreen: 'emina-sun-battle-spf45-pa',
+        },
+      ),
+      ...routine(
+        catalog,
+        'Rangkaian untuk kulit berminyak',
+        'Pembersihnya memuat salicylic acid, sedangkan pelembap dan sunscreen-nya berbentuk gel. Daftar bahan pembersih dari tahun 2021 mencantumkan alkohol dan pewangi, dan gel Wardah juga mencantumkan pewangi, jadi rangkaian ini kurang pas untuk kulit sensitif.\n\nFoto pembersih di toko menulis 40 ml sedangkan nama produknya 75 ml. Pastikan variannya sebelum membayar.',
+        {
+          Pembersih: 'azarine-hydrasoothe-gentle-facial-wash',
+          Pelembap: 'wardah-aloe-vera-gel',
+          Sunscreen: 'azarine-hydrasoothe-spf45',
+        },
+      ),
+      ...routine(
+        catalog,
+        'Rangkaian untuk kulit kering',
+        'Foto toko menulis pelembapnya untuk kulit normal dan kering. Pembersih dan pelembapnya memuat turunan hyaluronic acid, bahan yang menarik air ke kulit. Daftar bahan keduanya mencantumkan paraben dan tidak mencantumkan pewangi. Pilih varian Gokujyun (putih) untuk pembersihnya.\n\nSunscreen-nya memuat ceramide. Daftar bahan dari tahun 2022 juga mencantumkan retinol di urutan terakhir, jadi tanyakan dulu ke dokter bila kamu sedang hamil atau program hamil.',
+        {
+          Pembersih: 'hada-labo-hydrating-cleanser',
+          Pelembap: 'hada-labo-gokujyun-ultimate-moisturizing-milk',
+          Sunscreen: 'the-originote-ceramella-sunscreen-spf50-pa',
+        },
+      ),
+      {
+        heading: 'Sunscreen paling cepat habis',
+        text: 'Takaran sunscreen untuk wajah minimal 1 sendok teh, yaitu 5 ml. Tube 50 ml cukup untuk sekitar 10 kali pakai, jadi kalau dipakai tiap hari kamu bisa butuh sekitar tiga tube sebulan. Hitung ini dalam anggaranmu, dan jangan menghematnya dengan mengoles tipis.\n\nTopi, payung, dan berteduh juga melindungi kulit, dan tidak perlu dibeli ulang tiap bulan.',
+        products: [],
+      },
+      {
+        heading: 'Cara memakai tiga langkah ini',
+        text: 'Pagi: bilas dengan air atau pembersih lembut, pakai pelembap, lalu sunscreen. Malam: bersihkan wajah, lalu pakai pelembap saat kulit masih sedikit lembap. Cuci muka paling banyak dua kali sehari dan setelah berkeringat.\n\nTambahkan produk baru satu per satu, dan coba dulu di area kecil selama beberapa hari.',
+        products: [],
+      },
+      {
+        heading: 'Cara supaya tetap hemat',
+        text: 'Bandingkan harga per ml atau gram, bukan harga per kemasan. Tutup rapat, simpan di tempat kering yang jauh dari sinar matahari, dan cek tanggal kedaluwarsa.\n\nSerum tidak wajib. Kalau tiga langkah ini sudah rutin dan kamu ingin menambah satu, baru pertimbangkan serum sesuai kebutuhan. Harga di katalog bisa berubah dan sebagian bergantung promo atau voucher, jadi cek lagi di toko sebelum membayar.',
+        products: [],
+      },
+    ],
   },
 ]
 

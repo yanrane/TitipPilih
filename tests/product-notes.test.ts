@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { compareRows, GUIDES, pickLocalCleansers, pickLocalSunscreens, pickNiacinamideSerums } from '../lib/guides'
+import { compareRows, GUIDES, pickLocalCleansers, pickLocalSunscreens, pickNiacinamideSerums, routine } from '../lib/guides'
 import { PRODUCT_FACTS } from '../lib/productFacts'
 import { getProductNotes } from '../lib/productNotes'
 import type { CategorySlug, ProductCardProps } from '../types'
@@ -137,4 +137,14 @@ assert.deepEqual(
   assert.deepEqual(rows.map((r) => r.title), ['COSRX 150ml', 'Avoskin 100ml'])
   assert.deepEqual(steps.at(-1)!.products.map((x) => x.slug), rows.map((r) => r.slug))
   for (const g of GUIDES) assert.ok(g.build([]).length > 0)
+}
+
+// Routines: the total is the sum of all three steps, and a missing product drops the routine.
+{
+  const items = [p('A 50ml', 'cleanser', 21_500), p('B 20ml', 'moisturizer', 23_000), p('C 60ml', 'sunscreen', 36_036)]
+  const slugs = { Pembersih: 'a-50ml', Pelembap: 'b-20ml', Sunscreen: 'c-60ml' }
+  const [step] = routine(items, 'X', 'Y', slugs)
+  assert.match(step.text, /80\.536/)
+  assert.deepEqual(step.table!.rows.map((r) => r.note), ['Pembersih', 'Pelembap', 'Sunscreen'])
+  assert.deepEqual(routine(items.slice(1), 'X', 'Y', slugs), [])
 }
