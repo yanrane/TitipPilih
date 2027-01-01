@@ -6,8 +6,8 @@ import type { CategorySlug } from '@/types'
 
 const BASE_URL = 'https://titippilih.id'
 const PER_DAY = 3
-/** 08:00 WIB. Move this to the day the feeds are connected, or the backlog goes out at once. */
-export const PINS_START = new Date('2027-01-09T01:00:00Z')
+/** 08:00 WIB, three days before the feeds were connected so that each one starts with a pin. */
+export const PINS_START = new Date('2026-12-30T01:00:00Z')
 
 export const BOARDS = {
   serum: 'Serum',
