@@ -15,8 +15,8 @@ const row = (slug: string, title: string) => ({
   updatedAt: new Date('2026-05-15'),
 })
 
-assert.equal(Object.keys(PRODUCT_FIXES).length, 73)
-assert.equal(HIDDEN_SLUGS.size, 38)
+assert.equal(Object.keys(PRODUCT_FIXES).length, 82)
+assert.equal(HIDDEN_SLUGS.size, 45)
 // Every entry points at a known product, and nothing is both corrected and hidden.
 for (const slug of [...Object.keys(PRODUCT_FIXES), ...HIDDEN_SLUGS]) assert.ok(specificAffiliateLinks[slug], slug)
 for (const slug of HIDDEN_SLUGS) assert.equal(PRODUCT_FIXES[slug], undefined)
@@ -30,7 +30,7 @@ assert.match(olay.title, /Day Cream/)
 // A title edited in the admin wins over the correction.
 assert.equal(applyProductFixes([row(slug, 'Olay baru')])[0].title, 'Olay baru')
 // Other products pass through untouched.
-const other = row('whitelab-eye-cream', 'Whitelab Eye Cream')
+const other = row('avoskin-your-skin-bae-niacinamide-12-centella', 'Avoskin')
 assert.deepEqual(applyProductFixes([other]), [other])
 
 // Hidden until the admin saves a new short link.
@@ -56,6 +56,11 @@ for (const product of catalog) {
 // A rinse-off peeling must not get the leave-on serum advice.
 const peel = catalog.find((p) => p.slug === 'glad2glow-aha-bha-pha-peeling')!
 assert.match(getProductNotes({ ...peel, category: 'serum' }, catalog).usage, /bilas dengan air/)
+
+// A body cream must not get the scrub advice.
+const cream = catalog.find((p) => p.slug === 'bioderma-atoderm-creme-ultra')!
+assert.equal(cream.category, 'bodycare')
+assert.doesNotMatch(getProductNotes(cream, catalog).usage, /scrub/)
 
 // Sizes in the title count as known, even when there are several.
 const avoskin = catalog.find((p) => p.slug === 'avoskin-miraculous-retinol')!

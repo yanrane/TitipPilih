@@ -44,10 +44,12 @@ const NAME_NOTES: Partial<Record<string, string>> = {
     'Nama di katalog kami memuat "Caffeine", tetapi kafein tidak ada di daftar bahan yang kami temukan di INKEEDecoder. Cek daftar bahan di kemasan',
 }
 
-// Rinse-off products for which the general category advice would be wrong.
+// Products for which the general category advice would be wrong.
 const USAGE_FIXES: Partial<Record<string, string>> = {
   'glad2glow-aha-bha-pha-peeling':
     'Ini peeling yang harus dibilas, bukan serum harian. Petunjuk di halaman toko: ratakan 3-4 tetes di kulit yang bersih dan kering, diamkan 1 sampai 5 menit, bilas dengan air, lalu pakai pelembap. Gunakan 2-3 kali seminggu, sebaiknya malam hari.',
+  'bioderma-atoderm-creme-ultra':
+    'Krim ini dijual untuk wajah dan badan. Oleskan di kulit yang bersih dan kering, lalu ikuti petunjuk di kemasan. Di pagi hari, lanjutkan dengan sunscreen di kulit yang terkena matahari.',
 }
 
 const INGREDIENTS: ({ pattern: RegExp } & Ingredient)[] = [

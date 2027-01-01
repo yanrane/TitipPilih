@@ -372,6 +372,7 @@ export const PRODUCT_FIXES: Record<string, ProductFix> = {
     was: 'Bioderma Atoderm Creme Ultra',
     title: 'Bioderma Atoderm Creme Ultra 500ml',
     priceMin: 322_000,
+    categorySlug: 'bodycare', // sold for face and body
     note: VOUCHER,
   },
   'cetaphil-gentle-cleanser': {
@@ -456,6 +457,60 @@ export const PRODUCT_FIXES: Record<string, ProductFix> = {
     priceMin: 28_000,
     note: VOUCHER,
   },
+  'cosrx-advanced-snail-peptide-eye-cream': {
+    was: 'COSRX Advanced Snail Peptide Eye Cream',
+    title: 'COSRX Advanced Snail Peptide Eye Cream 25ml',
+    priceMin: 323_477,
+    note: PROMO,
+  },
+  'avoskin-advanced-action-eye-ampoule': {
+    was: 'Avoskin Advanced Action Eye Ampoule',
+    title: 'Avoskin Advanced Action Eye Ampoule 12ml',
+    priceMin: 209_237,
+    note: `${VOUCHER}. Stok di toko tinggal 2 saat itu`,
+  },
+  'wardah-crystal-secret-pure-treatment-essence': {
+    was: 'Wardah Crystal Secret Pure Treatment Essence',
+    title: 'Wardah Crystal Secret Pure Treatment Essence 30ml / 50ml / 100ml',
+    priceMin: 102_400,
+    note: `${PROMO}. Toko menjual tiga ukuran, jadi cek harga untuk ukuran yang kamu pilih`,
+  },
+  'some-by-mi-aha-bha-pha-30-days-miracle-toner': {
+    was: 'Some By Mi AHA BHA PHA 30 Days Miracle Toner',
+    title: 'Some By Mi AHA BHA PHA 30 Days Miracle Toner 150ml',
+    priceMin: 148_520,
+    note: `${VOUCHER}. Toko juga menjual isi 2, jadi cek varian yang kamu pilih`,
+  },
+  'whitelab-brightening-face-toner': {
+    was: 'Whitelab Brightening Face Toner',
+    title: 'Whitelab N-Dose+ 2.0 Intensive Brightening Essence Toner',
+    priceMin: 47_010,
+    note: VOUCHER,
+  },
+  'innisfree-jeju-orchid-eye-cream': {
+    was: 'Innisfree Jeju Orchid Eye Cream',
+    title: 'Innisfree Jeju Orchid Eye Cream 30ml',
+    priceMin: 250_000,
+    note: PROMO,
+  },
+  'whitelab-eye-cream': {
+    was: 'Whitelab Eye Cream',
+    title: 'Whitelab Eye Cream',
+    priceMin: 57_000,
+    note: `${PROMO}. Harga normalnya Rp 152.000`,
+  },
+  'lacoco-intensive-treatment-eye-serum': {
+    was: 'Lacoco Intensive Treatment Eye Serum',
+    title: 'Lacoco Intensive Treatment Eye Serum 15ml',
+    priceMin: 134_000,
+    note: `${PROMO}. Toko juga menjual paket, jadi cek varian yang kamu pilih`,
+  },
+  'pyunkang-yul-essence-toner': {
+    was: 'Pyunkang Yul Essence Toner',
+    title: 'Pyunkang Yul Essence Toner 200ml',
+    priceMin: 146_200,
+    note: VOUCHER,
+  },
 }
 
 /** Products that cannot be bought at their link, whose link sells something else, or that
@@ -499,6 +554,13 @@ export const HIDDEN_SLUGS = new Set([
   'benton-aloe-bha-skin-toner', // sold out
   'cetaphil-moisturizing-cream', // archived by the seller
   'dear-me-beauty-30-seconds-meltaway-cleansing-balm', // private seller, inactive for weeks, nothing sold
+  'scarlett-shower-scrub', // product gone
+  'wardah-renew-you-anti-aging-eye-cream', // archived by the seller
+  'somethinc-glow-maker-aha-bha-pha-clarifying-treatment-toner', // sold out
+  'true-to-skin-mugwort-cica-essence-toner', // sold out
+  'hada-labo-gokujyun-ultimate-moisturizing-eye-cream', // sold out
+  'somethinc-game-changer-tripeptide-eye-concentrate-gel', // sold out
+  'skintific-360-crystal-massager-lifting-eye-cream', // repeats skintific-vit-c-eye-cream, which is cheaper
 ])
 
 interface ProductRow {

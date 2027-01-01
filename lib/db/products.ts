@@ -70,7 +70,7 @@ const CATEGORY_FALLBACK: Record<CategorySlug, ProductCardProps[]> = {
     { image: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=600&h=600&fit=crop&auto=format', title: 'Skintific 360 Crystal Massager Lifting Eye Cream 20ml', category: 'eyecare', priceMin: 151_800, slug: 'skintific-vit-c-eye-cream', affiliateUrl: 'https://shopee.co.id/Skintific-Vitamin-C-Eye-Cream-20g-i.201869466.6789054321' },
   ],
   bodycare: [
-    { image: 'https://images.unsplash.com/photo-1709551265087-b51442b4fc66?w=600&h=600&fit=crop&auto=format', title: 'Scarlett Whitening Shower Scrub 300ml', category: 'bodycare', priceMin: 55_000, priceMax: 79_000, slug: 'scarlett-shower-scrub', affiliateUrl: 'https://shopee.co.id/Scarlett-Whitening-Shower-Scrub-300ml-i.77382617.8901276543' },
+    { image: '/product-images/real-moisturizer-bioderma-atoderm-creme-ultra.jpg', title: 'Bioderma Atoderm Creme Ultra 500ml', category: 'bodycare', priceMin: 322_000, slug: 'bioderma-atoderm-creme-ultra', affiliateUrl: 'https://shopee.co.id/product/134089202/2075341079' },
   ],
 }
 
