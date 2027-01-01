@@ -50,7 +50,7 @@ export default async function BerandaPage() {
 
   return (
     <>
-      <HeroSection />
+      <HeroSection products={trendingProducts} />
       <QuickPickSection products={quickPickProducts} />
       <KategoriGrid />
       <TrendingSection products={trendingProducts} />

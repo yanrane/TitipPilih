@@ -1,9 +1,9 @@
 import Link from 'next/link'
-import Image from 'next/image'
-import { ExternalLink, ShieldCheck } from 'lucide-react'
-import { AFFILIATE_REL, affiliateUmamiAttributes } from '@/lib/umami'
+import { ShieldCheck } from 'lucide-react'
+import { HeroCards } from '@/components/home/HeroCards'
+import type { ProductCardProps } from '@/types'
 
-export function HeroSection() {
+export function HeroSection({ products }: { products: ProductCardProps[] }) {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-rose-50 via-background to-orange-50/30">
       {/* Decorative blob shapes */}
@@ -50,71 +50,7 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right — featured product card */}
-          <div className="hidden md:flex items-center justify-center">
-            <div className="relative w-full max-w-sm">
-              {/* Outer glow */}
-              <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/20 via-secondary/10 to-orange-200/20 blur-2xl" />
-
-              <div className="relative rounded-3xl border border-rose-100 bg-white overflow-hidden shadow-lg">
-                <Link
-                  href="/review/azarine-hydrasoothe-spf45"
-                  className="block group"
-                  aria-label="Lihat detail Azarine Hydrasoothe SPF45"
-                >
-                <div className="relative w-full aspect-video bg-gradient-to-br from-rose-50 to-orange-50">
-                  <Image
-                    src="/product-images/real-sunscreen-azarine-hydrasoothe-sunscreen-gel-spf45-pa-50ml.jpg"
-                    alt="Azarine Hydrasoothe Sunscreen SPF45"
-                    fill
-                    sizes="(max-width: 768px) 0px, 384px"
-                    className="object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                    priority
-                  />
-                  <span className="absolute top-3 left-3 px-2.5 py-1 bg-primary text-white text-xs font-semibold rounded-full shadow-sm">
-                    Sorotan
-                  </span>
-                </div>
-
-                <div className="p-5 flex flex-col gap-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide mb-1">Sunscreen</p>
-                      <h3 className="font-bold text-foreground text-base leading-snug group-hover:text-primary transition-colors">
-                        Azarine Hydrasoothe SPF45 PA++++
-                      </h3>
-                    </div>
-                  </div>
-
-                  <p className="text-sm text-foreground font-semibold">
-                    Mulai{' '}
-                    <span className="text-primary">Rp 49.000</span>
-                  </p>
-                </div>
-                </Link>
-
-                <div className="border-t border-rose-50 p-5 pt-4">
-                  <a
-                    href="/go/azarine-hydrasoothe-spf45?src=web&utm_campaign=site-hero&cid=hero-azarine"
-                    target="_blank"
-                    rel={AFFILIATE_REL}
-                    {...affiliateUmamiAttributes({
-                      slug: 'azarine-hydrasoothe-spf45',
-                      product: 'Azarine Hydrasoothe SPF45 PA++++',
-                      placement: 'hero',
-                    })}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
-                  >
-                    <ExternalLink size={16} />
-                    Cek harga di Shopee
-                  </a>
-                  <p className="mt-2 text-center text-xs text-muted-foreground">
-                    Link afiliasi — TitipPilih dapat menerima komisi tanpa menambah harga kamu.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <HeroCards products={products} />
         </div>
       </div>
     </section>

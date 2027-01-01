@@ -46,6 +46,28 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Homepage 3D cards: spread out once on load; on touch screens, turn with the scroll. */
+  --animate-hero-fan: hero-fan 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes hero-fan {
+    from { translate: var(--fan, 0) 0 0; }
+  }
+}
+
+@keyframes hero-scroll {
+  from { transform: rotateX(0deg) rotateY(-9deg); }
+  to { transform: rotateX(10deg) rotateY(9deg); }
+}
+
+/* Browsers without scroll timelines (and reduced motion) keep the cards still. */
+@utility hero-scroll {
+  @supports (animation-timeline: scroll()) {
+    @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+      animation: hero-scroll linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
 }
 
 /* ── Beauty Palette — Light Mode ─────────────────────────────────── */
