@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { compareRows, pickLocalCleansers, pickLocalSunscreens, pickNiacinamideSerums } from '../lib/guides'
+import { compareRows, GUIDES, pickLocalCleansers, pickLocalSunscreens, pickNiacinamideSerums } from '../lib/guides'
 import { PRODUCT_FACTS } from '../lib/productFacts'
 import { getProductNotes } from '../lib/productNotes'
 import type { CategorySlug, ProductCardProps } from '../types'
@@ -124,3 +124,17 @@ assert.deepEqual(
   ]).map((x) => x.priceMin),
   [4],
 )
+
+// Hand-picked guides: table and cards share one order, and an emptied catalog must not crash a page.
+{
+  const guide = GUIDES.find((g) => g.slug === 'toner-eksfoliasi-aha-bha-pha')!
+  const steps = guide.build([
+    { ...p('Avoskin 100ml', 'toner', 158_000), slug: 'avoskin-miraculous-refining-toner-aha-bha-pha' },
+    { ...p('COSRX 150ml', 'toner', 140_000), slug: 'cosrx-aha-bha-clarifying-treatment-toner' },
+    p('Hydrating Toner 100ml', 'toner', 1_000),
+  ])
+  const rows = steps.find((step) => step.table)!.table!.rows
+  assert.deepEqual(rows.map((r) => r.title), ['COSRX 150ml', 'Avoskin 100ml'])
+  assert.deepEqual(steps.at(-1)!.products.map((x) => x.slug), rows.map((r) => r.slug))
+  for (const g of GUIDES) assert.ok(g.build([]).length > 0)
+}

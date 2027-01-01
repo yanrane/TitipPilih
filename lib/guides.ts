@@ -94,6 +94,31 @@ const CLEANSER_LABEL: Partial<Record<string, string>> = {
   'avoskin-natural-sublime-facial-cleanser': 'Gentle, low pH',
 }
 
+// Picked by hand from the pack photo, or the sourced ingredient list where noted in the guide.
+const MOISTURIZER_LABEL: Partial<Record<string, string>> = {
+  'glad2glow-pomegranate-niacinamide-brightening-moisturizer-30g': 'Niacinamide',
+  'wardah-skin-barrier-moisturizing-cream': 'Ceramide (di daftar bahan)',
+  'erha-acneact-acne-moisturizer': 'Ceramide, BHA',
+  'skintific-5x-ceramide-barrier-moisturizer-gel': 'Ceramide',
+  'joylab-skin-oasis-gel-moisturizer': 'Ceramide, hanya varian Skin\'O\'Tic',
+  'somethinc-calm-down-skinpair-r-cover-cream': 'Ceramide (di daftar bahan)',
+}
+const EXFOLIATING_TONER_LABEL: Partial<Record<string, string>> = {
+  'azarine-mild-purifying-toner': 'Lactic acid, salicylic acid (varian Daily Beginner)',
+  'cosrx-aha-bha-clarifying-treatment-toner': 'AHA, BHA',
+  'some-by-mi-aha-bha-pha-30-days-miracle-toner': 'AHA, BHA, PHA',
+  'avoskin-miraculous-refining-toner-aha-bha-pha': 'AHA, BHA, PHA',
+  'whitelab-brightening-face-toner': 'AHA, niacinamide',
+  'skintific-mugwort-toner': 'Glycolic acid, PHA (varian Glycolic Acid)',
+}
+
+/** Table rows and product cards, in the same order, for a hand-picked list. */
+function pickLabelled(catalog: ProductCardProps[], labels: Partial<Record<string, string>>) {
+  const products = catalog.filter((p) => labels[p.slug])
+  const rows = compareRows(products, (p) => labels[p.slug] ?? '')
+  return { rows, products: rows.flatMap(({ slug }) => products.find((p) => p.slug === slug) ?? []) }
+}
+
 const bpomSearch = (name: string): Source => ({
   label: `BPOM: ${name}`,
   url: `https://cekbpom.pom.go.id/all-produk?query=${encodeURIComponent(name)}`,
@@ -326,6 +351,138 @@ export const GUIDES: Guide[] = [
         products: pickLocalCleansers(catalog),
       },
     ],
+  },
+  {
+    slug: 'pelembap-ceramide-atau-niacinamide',
+    title: 'Pelembap Ceramide atau Niacinamide: Pilih yang Mana?',
+    description:
+      'Beda pelembap ceramide dan niacinamide, apa kata penelitian, dan perbandingan harga per gram Wardah, Skintific, ERHA, Somethinc, Joylab, dan Glad2Glow.',
+    category: 'moisturizer',
+    intro:
+      'Keduanya sama-sama dijual untuk skin barrier, tetapi cara kerjanya berbeda. Ceramide adalah lemak yang memang ada di lapisan terluar kulit. Niacinamide adalah bentuk vitamin B3 yang membantu kulit membuat lemak itu sendiri. Jadi, mana yang lebih pas untukmu?',
+    method:
+      'Kami memilih pelembap satuan di katalog yang mencantumkan ceramide atau niacinamide di nama, kemasan, atau daftar bahannya, lalu mengurutkannya dari harga satuan terendah. Paket tidak dihitung. Ini bukan peringkat kualitas, dan kami belum menguji produknya. Sumber dicek 1 Januari 2027.',
+    sources: [
+      { label: 'Uji krim ceramide pada kulit kering, 24 orang, 28 hari (Lueangarun dkk., 2019)', url: 'https://pubmed.ncbi.nlm.nih.gov/31585489/' },
+      { label: 'Uji krim dan pembersih ceramide pada eksim (Spada dkk., 2021)', url: 'https://pubmed.ncbi.nlm.nih.gov/33984185/' },
+      { label: 'Niacinamide dan pembentukan ceramide (Tanno dkk., 2000)', url: 'https://pubmed.ncbi.nlm.nih.gov/10971324/' },
+      bpomSearch('Skin Rescue Moisturizer'),
+      bpomSearch('Gentle Acne Moisturizer'),
+      bpomSearch('R-Cover Cream'),
+      inci('Wardah', 'wardah-derma-sensitive-skin-rescue-moisturizer'),
+      inci('Skintific', 'skintific-5x-ceramide-barrier-moisturizer-gel'),
+      inci('Somethinc', 'somethinc-calm-down-skinpair-r-cover-cream'),
+      inci('Glad2Glow', 'glad2glow-pomegranate-5-niacinamide-brightening-moisturizer'),
+    ],
+    build: (catalog) => {
+      const { rows, products } = pickLabelled(catalog, MOISTURIZER_LABEL)
+      return [
+        {
+          heading: 'Jawaban singkat',
+          text: 'Kulit terasa kering, tertarik, atau mudah perih: mulai dari ceramide. Kulit cukup nyaman, tetapi kamu ingin sekalian membantu warna kulit tampak lebih merata: pertimbangkan niacinamide.\n\nKeduanya boleh dipakai bersama. Kalau serummu sudah memuat niacinamide, pelembap ceramide lebih masuk akal daripada menambah niacinamide lagi.',
+          products: [],
+        },
+        {
+          heading: 'Tabel perbandingan',
+          text: 'Harga satuan dihitung dari harga mulai di katalog dibagi isi di nama produk. Bila nama produk memuat lebih dari satu ukuran, kami tidak menebaknya.',
+          products: [],
+          table: { label: 'Bahan', rows },
+        },
+        {
+          heading: 'Apa kata penelitian tentang ceramide?',
+          text: 'Dalam uji 28 hari pada 24 orang dengan kulit kering, rata-rata usia 55 tahun, sisi kaki yang diolesi krim ceramide lebih lembap dan lebih sedikit kehilangan air dibanding sisi yang diolesi krim biasa.\n\nUji lain pada orang dewasa dengan eksim sedang juga mencatat kulit lebih lembap. Namun tingkat keparahan eksimnya membaik setara dengan kelompok pembanding, dan sebagian penelitinya bekerja di produsen krim itu. Jadi ceramide membantu melembapkan, tetapi bukan obat eksim.',
+          products: [],
+        },
+        {
+          heading: 'Apa kata penelitian tentang niacinamide?',
+          text: 'Penelitian tahun 2000 menemukan niacinamide menaikkan pembentukan ceramide pada sel kulit di laboratorium. Saat dioleskan di kulit kering, kadar ceramide naik dan air yang hilang berkurang. Penelitinya bekerja di perusahaan kosmetik.\n\nKami belum menemukan uji yang membandingkan pelembap ceramide dan niacinamide secara langsung. Produk yang diuji di atas juga bukan produk di tabel ini.',
+          products: [],
+        },
+        {
+          heading: 'Catatan tiap produk',
+          text: 'Glad2Glow Pomegranate: daftar bahan dari tahun 2023 menempatkan niacinamide di urutan ketiga. Di sana juga ada pewangi dan hydroxypinacolone retinoate, yaitu turunan retinoid. Kalau kamu sedang hamil atau program hamil, tanyakan dulu ke dokter.\n\nWardah Derma Sensitive: nama produknya tidak menyebut ceramide, tetapi daftar bahannya memuat tiga jenis ceramide dan tidak mencantumkan pewangi. Tulisan "15 menit" di foto toko adalah klaim merek.\n\nERHA AcneAct: memuat BHA, jadi ini pelembap untuk kulit berjerawat. Hati-hati bila kamu juga memakai toner eksfoliasi. BPOM mencatat versi lain bernama Mozacne 3X Barrier Repair, jadi cocokkan nama di kemasan.\n\nSkintific 5X Ceramide: ada versi biasa dan Light Texture untuk kulit normal sampai berminyak. Daftar bahan versi biasa memuat tiga minyak jeruk yang bisa mengiritasi sebagian orang. Tulisan "14 hari" di foto toko adalah klaim merek.\n\nJoylab: toko menjual tiga varian, dan di foto kemasan hanya Skin\'O\'Tic Moisture Gel yang mencantumkan ceramide. Daftar bahan lama dari tahun 2020 belum memuat ceramide, jadi baca kemasan yang kamu terima.\n\nSomethinc Calm Down: ceramide ada di bagian akhir daftar bahan dari tahun 2023, sedangkan panthenol dan madecassoside tercantum lebih awal. Pewangi tidak tercantum.',
+          products: [],
+        },
+        {
+          heading: 'Cara pakai',
+          text: 'Oleskan saat kulit masih sedikit lembap, setelah toner atau serum. Di pagi hari, lanjutkan dengan sunscreen. Coba dulu di area kecil selama beberapa hari, terutama bila kulitmu sensitif.\n\nBila kulit terus gatal, pecah, atau meradang, jangan mengandalkan ganti pelembap saja. Periksakan ke dokter.',
+          products: [],
+        },
+        {
+          heading: 'Jadi, pilih yang mana?',
+          text: 'Utamakan hemat: lihat baris teratas tabel. Kulit kering atau sensitif: pilih yang memuat ceramide dan tidak mencantumkan pewangi. Kulit berjerawat: lihat yang memuat BHA, tetapi jangan menumpuk dengan asam lain.\n\nBuka halaman tiap produk untuk harga terbaru dan hal yang perlu dicek sebelum membeli.',
+          products,
+        },
+      ]
+    },
+  },
+  {
+    slug: 'toner-eksfoliasi-aha-bha-pha',
+    title: 'Toner Eksfoliasi AHA, BHA, PHA: Beda dan Harga per ml',
+    description:
+      'Beda AHA, BHA, dan PHA, cara mulai pelan-pelan, dan perbandingan harga toner eksfoliasi COSRX, Some By Mi, Avoskin, Azarine, Whitelab, dan Skintific.',
+    category: 'toner',
+    intro:
+      'Toner eksfoliasi membantu melepas sel kulit mati dengan asam, bukan dengan butiran scrub. Kalau cocok, kulit terasa lebih halus. Kalau berlebihan, kulit jadi merah dan perih. Yang perlu kamu tahu dulu adalah jenis asamnya dan seberapa sering memakainya.',
+    method:
+      'Kami memilih toner di katalog yang mencantumkan asam eksfoliasi di nama atau kemasannya, lalu mengurutkannya dari harga per ml terendah. Ini bukan peringkat kualitas, dan kami belum menguji produknya. Sumber dicek 1 Januari 2027.',
+    sources: [
+      { label: 'American Academy of Dermatology: eksfoliasi aman di rumah', url: 'https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home' },
+      { label: 'FDA: Alpha Hydroxy Acids', url: 'https://www.fda.gov/cosmetics/cosmetic-ingredients/alpha-hydroxy-acids' },
+      { label: 'Perbandingan PHA dan AHA, 12 minggu (Edison dkk., 2004)', url: 'https://pubmed.ncbi.nlm.nih.gov/15002657/' },
+      bpomSearch('Clarifying Treatment Toner'),
+      bpomSearch('Miracle Toner'),
+      bpomSearch('Miraculous Refining Toner'),
+      bpomSearch('Daily Beginner Exfoliating Toner'),
+      bpomSearch('Intense Brightening Essence Toner'),
+      bpomSearch('Glycolic Acid Daily Clarifying Toner'),
+      inci('COSRX', 'cosrx-aha-bha-clarifying-treatment-toner'),
+      inci('Some By Mi', 'some-by-mi-aha-bha-pha-30-days-miracle-toner'),
+      inci('Avoskin', 'avoskin-miraculous-refining-toner'),
+      inci('Azarine', 'azarine-daily-beginner-exfoliating-toner'),
+      inci('Skintific', 'skintific-glycolic-acid-daily-clarifying-toner'),
+    ],
+    build: (catalog) => {
+      const { rows, products } = pickLabelled(catalog, EXFOLIATING_TONER_LABEL)
+      return [
+        {
+          heading: 'Beda AHA, BHA, dan PHA',
+          text: 'AHA, misalnya glycolic acid dan lactic acid, larut dalam air dan bekerja di permukaan kulit. BHA, yaitu salicylic acid, larut dalam minyak sehingga sering dipilih untuk kulit berminyak dan komedo. PHA, misalnya gluconolactone dan lactobionic acid, molekulnya lebih besar.\n\nDalam perbandingan 12 minggu, rangkaian produk PHA menimbulkan lebih sedikit perih dan rasa terbakar daripada rangkaian AHA. Penelitinya bekerja di perusahaan skincare, jadi anggap ini petunjuk awal, bukan kepastian.',
+          products: [],
+        },
+        {
+          heading: 'Tabel perbandingan',
+          text: 'Harga per ml dihitung dari harga mulai di katalog dibagi isi di nama produk. Untuk Azarine dan Skintific, satu halaman toko berisi beberapa varian. Hanya sebagian yang merupakan toner eksfoliasi, dan harga mulainya bisa milik varian lain.',
+          products: [],
+          table: { label: 'Asam di kemasan', rows },
+        },
+        {
+          heading: 'Cara mulai pelan-pelan',
+          text: 'American Academy of Dermatology tidak memberi satu angka untuk semua orang: makin kuat eksfoliasinya, makin jarang dipakai. Saran kami, mulai sekali atau dua kali seminggu di malam hari, lalu tambah pelan-pelan hanya bila kulit tetap nyaman. Ikuti petunjuk di kemasan bila lebih jarang dari itu.\n\nLanjutkan dengan pelembap. Jangan dipakai saat kulit luka atau terbakar matahari. Hindari malam yang sama dengan retinol atau benzoyl peroxide, karena kulit bisa makin kering dan iritasi.',
+          products: [],
+        },
+        {
+          heading: 'Kulit sawo matang perlu ekstra hati-hati',
+          text: 'American Academy of Dermatology menyarankan kulit yang lebih gelap, atau yang mudah meninggalkan noda setelah jerawat dan gigitan serangga, menghindari eksfoliasi yang kuat. Iritasinya bisa berakhir jadi noda gelap baru.\n\nAHA juga bisa membuat kulit lebih peka terhadap matahari. FDA menyarankan sunscreen, pakaian pelindung, dan membatasi paparan matahari selama memakainya sampai seminggu setelah berhenti.',
+          products: [],
+        },
+        {
+          heading: 'Catatan tiap produk',
+          text: 'Azarine: pilih varian Daily Beginner Exfoliating. Daftar bahan dari tahun 2022 memuat lactic, lactobionic, dan salicylic acid, tanpa pewangi. Varian Multi-Acids Glowing juga mencantumkan mandelic acid, sedangkan varian lain punya fungsi berbeda.\n\nCOSRX: daftar bahan dari tahun 2018 pendek, dengan glycolic acid dan betaine salicylate, tanpa pewangi.\n\nSome By Mi: daftar bahan dari tahun 2020 memuat salicylic acid, lactobionic acid, dan minyak peppermint yang bisa terasa perih. BPOM mencatat versi baru bernama Ver2, jadi daftar itu mungkin sudah berubah. Angka "30 Days" adalah nama produk, bukan jaminan hasil.\n\nAvoskin: daftar bahan dari tahun 2020 menempatkan glycolic acid di urutan ketiga. BPOM mencatat pendaftaran baru pada Desember 2026, jadi cek daftar bahan di botol. Foto sebelum dan sesudah di toko adalah materi merek.\n\nWhitelab: kemasannya mencantumkan AHA, niacinamide, dan OXY229. BPOM mencatat ukuran 100 ml. Kami belum menemukan daftar bahan lengkapnya.\n\nSkintific: pilih varian Glycolic Acid Daily Clarifying, 80 ml. Daftar bahan dari tahun 2022 memuat glycolic, lactobionic, dan lactic acid, serta niacinamide dan ceramide.\n\nTidak satu pun nama atau kemasan depan di foto kami mencantumkan persentase asamnya. Urutan di daftar bahan hanya memberi gambaran kasar.',
+          products: [],
+        },
+        {
+          heading: 'Tanda harus berhenti',
+          text: 'Perih yang tidak hilang, kulit merah, mengelupas, atau terasa panas saat memakai pelembap biasa adalah tanda berlebihan. Hentikan semua asam, pakai pembersih lembut dan pelembap saja, dan tunggu sampai kulit tenang. Bila tidak membaik, periksakan ke dokter.',
+          products: [],
+        },
+        {
+          heading: 'Jadi, pilih yang mana?',
+          text: 'Baru pertama kali: pilih satu produk saja dan mulai dari pemakaian paling jarang. Kulit berminyak atau berkomedo: cari yang memuat BHA. Kulit kering atau sensitif: utamakan PHA, atau lewati toner eksfoliasi dan perkuat pelembap dulu.\n\nKalau sabun muka atau pelembapmu sudah memuat asam, kamu mungkin tidak butuh toner ini.',
+          products,
+        },
+      ]
+    },
   },
 ]
 
